@@ -45,41 +45,69 @@ public struct PlateSolution: Hashable, Sendable {
 /// respecting how many pairs there are. When greedy runs out (say 15 + 15 when there's one
 /// pair of 25s), it backs off the heavier plates until it fits. When the weight can't be made
 /// at all, it gives the nearest loadable weights below and above.
+///
+/// A side never carries more than `perSideCeiling`, so what building one costs depends on the
+/// number of plate rows and not on how their weights fall. A weight that only a heavier side
+/// would make counts as one the plates can't make.
 public struct PlateCalculator: Sendable {
+    /// The most one side may carry, in the kit's own unit: 1,000 kg or 1,000 lb. No lift needs
+    /// more, and it keeps a kit of 40 rows at 100,000 kg a plate (which the setup screen and a
+    /// restore accept) from costing more than a kit of ten.
+    public static let perSideCeiling = 1_000.0
+
     public let inventory: PlateInventory
     public let bar: PlateInventory.Bar
+    /// The rows that can go on a side at all, heaviest first, with the pairs that fit under the
+    /// ceiling.
     private let plates: [(weight: Hundredths, pairs: Int)]
-    private let reachable: [Hundredths]
+    /// `sums[index]` holds every per-side weight the rows from `index` down make, so `sums[0]` is
+    /// everything the kit makes and the rest tell the greedy fill whether what is left can be made.
+    private let sums: [ReachableSums]
 
     /// - Parameter bar: The bar to load; the inventory's chosen bar when `nil`.
     public init(inventory: PlateInventory, bar: BarKind? = nil) {
         self.inventory = inventory
         self.bar = inventory.bar(bar ?? inventory.barKind)
+        let ceiling = Int((Self.perSideCeiling * 100).rounded())
         var merged: [Hundredths: Int] = [:]
         for plate in inventory.plates where plate.pairs > 0 {
             let weight = Hundredths(kg: plate.kg, in: inventory.system)
-            if weight > .zero { merged[weight, default: 0] += plate.pairs }
+            if weight > .zero && weight.count <= ceiling { merged[weight, default: 0] += plate.pairs }
         }
-        plates = merged.sorted { $0.key > $1.key }.map { (weight: $0.key, pairs: $0.value) }
-        var sums: Set<Hundredths> = [.zero]
-        for plate in plates {
-            var next = sums
-            for count in 1...plate.pairs {
-                for sum in sums { next.insert(sum + count * plate.weight) }
+        plates = merged.sorted { $0.key > $1.key }.map {
+            // Summing rows of one weight can overflow, and no count past the ceiling fits.
+            (weight: $0.key, pairs: min($0.value, ceiling / $0.key.count))
+        }
+        var sums = [ReachableSums(upTo: ceiling)]
+        for plate in plates.reversed() {
+            var next = sums[0]
+            // Binary splitting: chunks of 1, 2, 4... and the remainder, each used or not.
+            var left = plate.pairs
+            var chunk = 1
+            while left > 0 {
+                let take = min(chunk, left)
+                next.formUnion(shiftedBy: take * plate.weight.count)
+                left -= take
+                chunk *= 2
             }
-            sums = next
+            sums.insert(next, at: 0)
         }
-        reachable = sums.sorted()
+        self.sums = sums
     }
 
     /// The loading for a target weight in kilograms.
     public func solve(kg targetKg: Double) -> PlateSolution {
-        let needed = Hundredths(kg: targetKg, in: inventory.system) - barWeight
+        let needed = (Hundredths(kg: targetKg, in: inventory.system) - barWeight).count
         // Both sides carry the same, so the plates make up half of what is needed each.
-        let exact = needed >= .zero ? needed.half.flatMap { contains($0) ? loading(perSide: $0) : nil } : nil
-        let below = reachable.last { 2 * $0 < needed }.map(loading(perSide:))
-        let above = reachable.first { 2 * $0 > needed }.map(loading(perSide:))
-        return PlateSolution(targetKg: targetKg, exact: exact, below: below, above: above)
+        let exact = needed >= 0 && needed.isMultiple(of: 2) && sums[0].contains(needed / 2)
+        let below = needed >= 1 ? sums[0].last(atOrBelow: (needed - 1) / 2) : nil
+        // The least side whose pair is over the target; any side is over a target under the bar.
+        let above = sums[0].first(atOrAbove: needed >= 0 ? needed / 2 + 1 : 0)
+        return PlateSolution(
+            targetKg: targetKg,
+            exact: exact ? loading(perSide: Hundredths(count: needed / 2)) : nil,
+            below: below.map { loading(perSide: Hundredths(count: $0)) },
+            above: above.map { loading(perSide: Hundredths(count: $0)) })
     }
 
     /// The nearest loadable weight in kilograms; never less than the bar.
@@ -87,29 +115,19 @@ public struct PlateCalculator: Sendable {
         solve(kg: targetKg).nearest?.totalKg ?? bar.kg
     }
 
-    /// The heaviest weight the plates make on this bar, in kilograms.
+    /// The heaviest weight the plates make on this bar, in kilograms; at most the bar and two
+    /// sides of `perSideCeiling`.
     public var heaviestKg: Double {
-        loading(perSide: reachable.last ?? .zero).totalKg
+        loading(perSide: Hundredths(count: sums[0].last ?? 0)).totalKg
     }
 
     private var barWeight: Hundredths {
         Hundredths(kg: bar.kg, in: inventory.system)
     }
 
-    private func contains(_ sum: Hundredths) -> Bool {
-        var low = 0
-        var high = reachable.count
-        while low < high {
-            let mid = (low + high) / 2
-            if reachable[mid] < sum { low = mid + 1 } else { high = mid }
-        }
-        return low < reachable.count && reachable[low] == sum
-    }
-
     /// The plates for a per-side total that's known to be reachable.
     private func loading(perSide sum: Hundredths) -> PlateLoading {
-        var failed: Set<[Int]> = []
-        let counts = fill(sum, from: 0, failed: &failed) ?? []
+        let counts = fill(sum)
         var side: [Double] = []
         for (plate, count) in zip(plates, counts) {
             side += Array(repeating: plate.weight.inUnit, count: count)
@@ -117,18 +135,19 @@ public struct PlateCalculator: Sendable {
         return PlateLoading(system: inventory.system, bar: bar, perSide: side, total: (barWeight + 2 * sum).inUnit)
     }
 
-    /// Greedy from `index` down: as many of each plate as fit, backing off one at a time when
-    /// what's left can't be made. Returns a count per plate from `index` on.
-    private func fill(_ remaining: Hundredths, from index: Int, failed: inout Set<[Int]>) -> [Int]? {
-        if remaining == .zero { return Array(repeating: 0, count: plates.count - index) }
-        guard index < plates.count, !failed.contains([index, remaining.count]) else { return nil }
-        let plate = plates[index]
-        for count in stride(from: min(plate.pairs, remaining / plate.weight), through: 0, by: -1) {
-            if let rest = fill(remaining - count * plate.weight, from: index + 1, failed: &failed) {
-                return [count] + rest
+    /// Greedy from the heaviest plate down: as many of each plate as fit, backing off one at a
+    /// time until what's left can be made by the plates below. Returns a count per plate.
+    private func fill(_ sum: Hundredths) -> [Int] {
+        var remaining = sum
+        var counts: [Int] = []
+        for (index, plate) in plates.enumerated() {
+            let most = min(plate.pairs, remaining / plate.weight)
+            let count = stride(from: most, through: 0, by: -1).first {
+                sums[index + 1].contains((remaining - $0 * plate.weight).count)
             }
+            counts.append(count ?? 0)
+            remaining -= (count ?? 0) * plate.weight
         }
-        failed.insert([index, remaining.count])
-        return nil
+        return counts
     }
 }
