@@ -88,6 +88,11 @@ struct PlateCalculatorBoundsTests {
         #expect(calculator.solve(kg: 3_000).above == nil)
     }
 
+    @Test func rowsOfOneWeightWithCountsThatWouldOverflowStopAtTheCeiling() {
+        let calculator = PlateCalculator(inventory: kit([(25, Int.max), (25, Int.max)]))
+        #expect(calculator.heaviestKg == 20 + 2 * 1_000)
+    }
+
     @Test func aPlateHeavierThanTheCeilingIsNeverLoaded() {
         let calculator = PlateCalculator(inventory: kit([(1_500, 1), (20, 1)]))
         #expect(calculator.heaviestKg == 20 + 2 * 20)

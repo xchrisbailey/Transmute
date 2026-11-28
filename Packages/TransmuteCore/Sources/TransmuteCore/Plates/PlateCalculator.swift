@@ -72,13 +72,15 @@ public struct PlateCalculator: Sendable {
         var merged: [Hundredths: Int] = [:]
         for plate in inventory.plates where plate.pairs > 0 {
             let weight = Hundredths(kg: plate.kg, in: inventory.system)
-            if weight > .zero && weight.count <= ceiling { merged[weight, default: 0] += plate.pairs }
+            guard weight > .zero, weight.count <= ceiling else { continue }
+            // No count past the ceiling fits, and clamping each row keeps the sum from overflowing.
+            let fits = ceiling / weight.count
+            merged[weight] = min(merged[weight, default: 0] + min(plate.pairs, fits), fits)
         }
-        plates = merged.sorted { $0.key > $1.key }.map {
-            // Summing rows of one weight can overflow, and no count past the ceiling fits.
-            (weight: $0.key, pairs: min($0.value, ceiling / $0.key.count))
-        }
-        var sums = [ReachableSums(upTo: ceiling)]
+        plates = merged.sorted { $0.key > $1.key }.map { (weight: $0.key, pairs: $0.value) }
+        // The set needs room for no more than the plates make.
+        let heaviest = plates.reduce(0) { $0 + $1.pairs * $1.weight.count }
+        var sums = [ReachableSums(upTo: min(ceiling, heaviest))]
         for plate in plates.reversed() {
             var next = sums[0]
             // Binary splitting: chunks of 1, 2, 4... and the remainder, each used or not.
