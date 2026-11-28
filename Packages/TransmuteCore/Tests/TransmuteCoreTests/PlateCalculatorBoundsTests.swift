@@ -65,6 +65,17 @@ struct PlateCalculatorBoundsTests {
         exercise(inventory)
     }
 
+    /// `LoadableWeight` builds a calculator on every rounding call, so a real kit has to stay cheap.
+    @Test(arguments: PlateInventory.Preset.allCases, UnitSystem.allCases)
+    func anOrdinaryKitIsCheapToBuild(_ preset: PlateInventory.Preset, _ system: UnitSystem) {
+        let inventory = PlateInventory(preset, system: system)
+        let clock = ContinuousClock()
+        let elapsed = clock.measure {
+            for _ in 0..<100 { _ = PlateCalculator(inventory: inventory) }
+        }
+        #expect(elapsed / 100 < .milliseconds(50))
+    }
+
     @Test func platesThatCouldExceedTheCeilingStopAtIt() throws {
         let calculator = PlateCalculator(inventory: kit([(100, 20), (1, 20)]))
         #expect(PlateCalculator.perSideCeiling == 1_000)
