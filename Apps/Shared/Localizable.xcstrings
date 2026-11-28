@@ -1,6 +1,146 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "plain.demo.linkStopped": {
+      "comment": "plain. Player retired for a link; does not claim opening succeeded.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Video stopped for an external link. Retry video when you want to watch again." } } }
+    },
+    "plain.demo.watch": {
+      "comment": "plain. Exercise guidance button.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Watch demo" } } }
+    },
+    "plain.demo.close": {
+      "comment": "plain. Dismiss exercise guidance.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Close demo" } } }
+    },
+    "plain.demo.play": {
+      "comment": "plain. Explicit video playback button.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Play" } } }
+    },
+    "plain.demo.loading": {
+      "comment": "plain. Player loading status.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Loading demo…" } } }
+    },
+    "plain.demo.unavailable": {
+      "comment": "plain. Video failure message.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Video unavailable. You can still use the written cues and keep logging." } } }
+    },
+    "plain.demo.retry": {
+      "comment": "plain. Retry failed playback.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Retry video" } } }
+    },
+    "plain.demo.cues": {
+      "comment": "plain. Written guidance heading.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Setup and movement" } } }
+    },
+    "plain.demo.equipment": {
+      "comment": "plain. Equipment heading.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Demonstrated equipment" } } }
+    },
+    "plain.demo.player": {
+      "comment": "plain. Player accessibility label.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "YouTube demo player" } } }
+    },
+    "plain.demo.disclosure": {
+      "comment": "plain. Third-party playback disclosure; no tracking-free promise.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "YouTube loads when a demonstration is shown and may collect playback-related data, show ads and suggest other videos. Transmute does not send your workout history or Health data to YouTube. Internet is required for video, not written cues." } } }
+    },
+    "plain.demo.terms": {
+      "comment": "plain. External terms link.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "YouTube Terms of Service" } } }
+    },
+    "plain.demo.privacy": {
+      "comment": "plain. External privacy link.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Google Privacy Policy" } } }
+    },
+    "plain.demo.showCues": {
+      "comment": "plain. Header button that opens written cues when there is no demo video.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Show cues" } } }
+    },
+    "plain.demo.equipmentNote": {
+      "comment": "plain. Reassures that picking demo equipment is viewing only.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Choosing equipment only changes which demonstration you watch. It does not change your workout." } } }
+    },
+    "plain.demo.noMatch": {
+      "comment": "plain. No reviewed demo for the chosen equipment; %@ is the equipment.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "No reviewed demo is available for %@. The written cues below still apply." } } }
+    },
+    "plain.demo.noDemoYet": {
+      "comment": "plain. Picker row for equipment with no reviewed demo; %@ is the equipment.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "%@ \u2014 no demo yet" } } }
+    },
+    "plain.demo.report": {
+      "comment": "plain. Button that starts a wrong-demo report, and its screen heading.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Report wrong video" } } }
+    },
+    "plain.demo.reportNotice": {
+      "comment": "plain. Public-destination, account and privacy notice on the report screen.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Reports are public on GitHub, and submitting one needs a GitHub account. Transmute only prepares the report. Nothing is sent until you submit it in GitHub. Do not add personal details to the description." } } }
+    },
+    "plain.demo.reportPreview": {
+      "comment": "plain. Heading above the read-only report text.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "What the report includes" } } }
+    },
+    "plain.demo.reportDescription": {
+      "comment": "plain. Label of the optional report description field.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Description (optional)" } } }
+    },
+    "plain.demo.reportOpen": {
+      "comment": "plain. Opens the prefilled GitHub issue page for the person to review and submit.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Open GitHub to review and submit" } } }
+    },
+    "plain.demo.reportCopy": {
+      "comment": "plain. Copies the report text instead of opening GitHub.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Copy report" } } }
+    },
+    "plain.demo.reportBack": {
+      "comment": "plain. Leaves the report without sending anything.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Back to demo" } } }
+    },
+    "plain.demo.reportOpened": {
+      "comment": "plain. Status after GitHub opened; must not claim submission.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "GitHub opened. Your report is not submitted until you submit it there." } } }
+    },
+    "plain.demo.reportOpenFailed": {
+      "comment": "plain. Status when opening GitHub failed.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "GitHub could not be opened. Your report is still here, and you can copy it instead." } } }
+    },
+    "plain.demo.reportCopied": {
+      "comment": "plain. Status after Copy report; must not claim delivery.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Report copied. It has not been sent to anyone." } } }
+    },
+    "plain.demo.reportLimit": {
+      "comment": "plain. Shown under the report description once typed text was cut to the limit.",
+      "extractionState": "manual",
+      "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Your description was shortened so the GitHub link still works." } } }
+    },
     "plain.activePlan": {
       "comment": "plain. Title of the active plan screen.",
       "extractionState": "manual",
@@ -6824,7 +6964,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transmute has no analytics, no ads and no code from other companies. Your data stays on your devices and in your own iCloud. Crash reports reach the developer only through Apple, and only if you've chosen to share them in the device's Settings."
+            "value": "Your workout data stays on your devices and in your own iCloud. Transmute does not send workout history or Health data to YouTube. Optional exercise demos use YouTube's embedded player, which loads third-party code and may collect playback-related data, show ads and suggest other videos. Loading a demo is not tracking-free, even before you press Play. Crash reports reach the developer only through Apple, and only if you've chosen to share them in the device's Settings."
           }
         }
       }

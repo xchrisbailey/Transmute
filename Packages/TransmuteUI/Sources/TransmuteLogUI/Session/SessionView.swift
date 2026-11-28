@@ -24,6 +24,9 @@ public struct SessionView: View {
     @State var gold: GoldNotice?
     @State var suspicious: LoggedSet?
     @State var activity = SessionActivity()
+    #if os(iOS)
+        @State var demoExercise: LoggedExercise?
+    #endif
 
     public init(workout: Workout, profile: Profile?, onHide: @escaping () -> Void) {
         self.workout = workout
@@ -51,7 +54,7 @@ public struct SessionView: View {
     public var body: some View {
         NavigationStack {
             ScrollViewReader { scroller in
-                List {
+                BrandList {
                     ForEach(workout.orderedExercises) { exercise in
                         exerciseSection(exercise)
                     }
@@ -81,8 +84,6 @@ public struct SessionView: View {
                         }
                     }
                 }
-                .scrollContentBackground(.hidden)
-                .background(Color.brand(\.base))
                 .onChange(of: current?.persistentModelID, initial: true) { _, id in
                     editing = id
                     if let id {
@@ -107,6 +108,11 @@ public struct SessionView: View {
             .sheet(item: $noteFor) { target in
                 NoteEditor(title: target.title, text: noteBinding(target))
             }
+            #if os(iOS)
+                .sheet(item: $demoExercise) { exercise in
+                    ExerciseDemoSheet(workout: workout, exercise: exercise, library: library)
+                }
+            #endif
             .confirmationDialog(
                 Text(LogCopy.finishConfirm), isPresented: $confirmsFinish, titleVisibility: .visible
             ) {

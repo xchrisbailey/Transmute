@@ -39,12 +39,37 @@ extension SessionView {
                 .buttonStyle(.borderless)
             }
         } header: {
+            exerciseHeader(exercise)
+        }
+    }
+
+    @ViewBuilder private func exerciseHeader(_ exercise: LoggedExercise) -> some View {
+        VStack(alignment: .leading) {
             ExerciseHeader(
                 name: name(of: exercise), substitutedFor: exercise.substitutedFromID.map(name(ofID:)),
                 notes: exercise.notes, isSkipped: exercise.isSkipped
             ) {
                 exerciseMenu(exercise)
             }
+            #if os(iOS)
+                if let guidance = SessionDemo.guidance(for: exercise.exerciseID, library: library),
+                    SessionDemo.canView(workout)
+                {
+                    Button {
+                        demoExercise = exercise
+                    } label: {
+                        Label {
+                            Text(guidance == .demo ? DemoCopy.watch : DemoCopy.showCues)
+                        } icon: {
+                            Image(systemName: guidance == .demo ? "play.rectangle" : "text.book.closed")
+                        }
+                        .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(.borderless)
+                    .frame(minHeight: 44)
+                    .textCase(nil)
+                }
+            #endif
         }
     }
 
