@@ -305,6 +305,11 @@ extension SettingsDataCopy {
             """,
         bundle: .main, comment: "plain. Result line: some of a backup's plate settings were reset or left out.")
 
+    static let plateKitApplied = LocalizedStringResource(
+        "plain.settings.import.plateKitApplied",
+        defaultValue: "Applied the plate setup from this backup.",
+        bundle: .main, comment: "plain. Result line: the backup's plate setup replaced this device's untouched one.")
+
     static let plateKitKept = LocalizedStringResource(
         "plain.settings.import.plateKitKept",
         defaultValue: "Kept this device's plate setup.",

@@ -186,13 +186,25 @@ extension PlateInventory {
         kg > 0 && kg <= heaviestPlausibleKg
     }
 
+    /// Whether the setup screen's add button can add a pair of this weight: the screen takes the
+    /// weight, and there is a row for it that isn't at `mostPairsPerPlate`, or room for a new row
+    /// under `mostPlateRows`.
+    public func canAddPair(ofKg kg: Double) -> Bool {
+        guard Self.accepts(kg: kg) else { return false }
+        if let index = plates.firstIndex(where: { display(kg: $0.kg) == display(kg: kg) }) {
+            return plates[index].pairs < Self.mostPairsPerPlate
+        }
+        return plates.count < Self.mostPlateRows
+    }
+
     /// Adds one pair of a plate from the setup screen's add button: a new row for a weight the kit
     /// doesn't hold, or one more pair on its row, up to `mostPairsPerPlate` like the stepper. Past
-    /// `mostPlateRows` rows a new weight adds nothing.
+    /// `mostPlateRows` rows a new weight adds nothing. See `canAddPair(ofKg:)`.
     public mutating func addPair(ofKg kg: Double) {
+        guard canAddPair(ofKg: kg) else { return }
         if let index = plates.firstIndex(where: { display(kg: $0.kg) == display(kg: kg) }) {
-            if plates[index].pairs < Self.mostPairsPerPlate { plates[index].pairs += 1 }
-        } else if plates.count < Self.mostPlateRows {
+            plates[index].pairs += 1
+        } else {
             plates.append(.init(kg: kg, pairs: 1))
             plates.sort { $0.kg > $1.kg }
         }
@@ -201,10 +213,9 @@ extension PlateInventory {
     /// This kit as a restore may apply it, and whether anything in it couldn't be real. A backup is
     /// a file anyone can edit, and the plate maths traps on a weight `Hundredths` can't hold, so the
     /// restore repairs only what can't be real and keeps the rest as written:
-    /// - a plate row whose weight is not a finite number above zero and within
-    ///   `heaviestPlausibleKg` is dropped;
-    /// - a bar weight or a dumbbell or machine step outside `0...heaviestPlausibleKg` goes back to the
-    ///   commercial-gym preset's value for that field, in this kit's unit;
+    /// - a plate row whose weight the setup screen wouldn't take (`accepts(kg:)`) is dropped;
+    /// - a bar weight or a dumbbell or machine step the setup screen wouldn't take (`accepts(kg:)`)
+    ///   goes back to the commercial-gym preset's value for that field, in this kit's unit;
     /// - a negative pair count becomes zero, and a count over `mostPairsPerPlate` is capped there.
     ///   Kits past the cap were written before the add button respected it, so capping is not a
     ///   repair worth reporting;
@@ -217,9 +228,8 @@ extension PlateInventory {
         let preset = PlateInventory(.commercialGym, system: system)
         var kit = self
         var repaired = false
-        func plausible(_ kg: Double) -> Bool { kg >= 0 && kg <= Self.heaviestPlausibleKg }
         func resetting(_ kg: Double, to presetKg: Double) -> Double {
-            if plausible(kg) { return kg }
+            if Self.accepts(kg: kg) { return kg }
             repaired = true
             return presetKg
         }
@@ -231,7 +241,7 @@ extension PlateInventory {
         kit.machineStepKg = resetting(machineStepKg, to: preset.machineStepKg)
         kit.plates = []
         for plate in plates {
-            guard plate.kg > 0, plausible(plate.kg) else {
+            guard Self.accepts(kg: plate.kg) else {
                 repaired = true
                 continue
             }

@@ -113,6 +113,46 @@ struct BackupPlateValidationTests {
                 kit.machineStepKg = preset.machineStepKg
                 return kit
             }),
+        .init(
+            name: "a bar weight of zero", repaired: true,
+            edit: { $0["bars"] = [["kind": "standard", "kg": 0.0]] },
+            expected: {
+                var kit = $0
+                kit.bars = [.init(.standard, kg: preset.bar(.standard).kg)]
+                return kit
+            }),
+        .init(
+            name: "a negative bar weight", repaired: true,
+            edit: { $0["bars"] = [["kind": "standard", "kg": -20.0]] },
+            expected: {
+                var kit = $0
+                kit.bars = [.init(.standard, kg: preset.bar(.standard).kg)]
+                return kit
+            }),
+        .init(
+            name: "a dumbbell step of zero", repaired: true,
+            edit: { $0["dumbbellStepKg"] = 0.0 },
+            expected: {
+                var kit = $0
+                kit.dumbbellStepKg = preset.dumbbellStepKg
+                return kit
+            }),
+        .init(
+            name: "a heaviest dumbbell of zero", repaired: true,
+            edit: { $0["heaviestDumbbellKg"] = 0.0 },
+            expected: {
+                var kit = $0
+                kit.heaviestDumbbellKg = preset.heaviestDumbbellKg
+                return kit
+            }),
+        .init(
+            name: "a machine step of zero", repaired: true,
+            edit: { $0["machineStepKg"] = 0.0 },
+            expected: {
+                var kit = $0
+                kit.machineStepKg = preset.machineStepKg
+                return kit
+            }),
     ]
 
     private func fixtureBackup(editingPlates edit: (inout [String: Any]) -> Void) throws -> Data {

@@ -6741,6 +6741,18 @@
         }
       }
     },
+    "plain.settings.import.plateKitApplied": {
+      "comment": "plain. Result line: the backup's plate setup replaced this device's untouched one.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applied the plate setup from this backup."
+          }
+        }
+      }
+    },
     "plain.settings.import.plateKitKept": {
       "comment": "plain. Result line: this device's plate setup was kept over the backup's.",
       "extractionState": "manual",

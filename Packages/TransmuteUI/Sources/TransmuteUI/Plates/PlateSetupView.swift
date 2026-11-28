@@ -63,7 +63,7 @@
                                 .accessibilityLabel(Text(PlateCopy.addPlate))
                         }
                         .buttonStyle(.borderless)
-                        .disabled(!PlateInventory.accepts(kg: newPlate ?? 0))
+                        .disabled(!inventory.canAddPair(ofKg: newPlate ?? 0))
                     }
                 } header: {
                     Text(PlateCopy.plates)
@@ -115,7 +115,7 @@
         }
 
         private func addPlate() {
-            guard let kg = newPlate, PlateInventory.accepts(kg: kg) else { return }
+            guard let kg = newPlate, inventory.canAddPair(ofKg: kg) else { return }
             inventory.addPair(ofKg: kg)
             newPlate = nil
         }

@@ -91,6 +91,18 @@ struct DataTransferScreenTests {
             ])
     }
 
+    @Test func aBackupReportSaysWhenTheBackupsPlateSetupWasApplied() {
+        var summary = ImportSummary(source: .backup)
+        summary.profile = .kept
+        summary.plateKitApplied = true
+        summary.workouts = .init(added: 2)
+        #expect(
+            text(ImportReport(summary).lines) == [
+                "From a Transmute backup.", "The profile already here was kept as it is.",
+                "Applied the plate setup from this backup.", "Workouts added: 2",
+            ])
+    }
+
     @Test func aBackupReportSaysWhenTheDevicesPlateSetupWasKept() {
         var summary = ImportSummary(source: .backup)
         summary.profile = .kept

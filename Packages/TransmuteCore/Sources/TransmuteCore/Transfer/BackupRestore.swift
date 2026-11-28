@@ -43,18 +43,11 @@ struct BackupRestore {
         if let existing = try Profile.canonical(in: context) {
             profile = existing
             summary.profile = .kept
-            // A person moving phones gets their kit; a kit someone changed on this device stays.
-            if let kit = saved.plates {
-                if profile.plates == PlateInventory.standard() {
-                    restoreKit(kit, into: profile)
-                } else if kit.repairedForRestore().kit != profile.plates {
-                    summary.plateKitKept = true
-                }
-            }
+            if let kit = saved.plates { restoreKit(kit, intoExisting: profile) }
         } else {
             profile = Profile()
             saved.apply(to: profile)
-            restoreKit(profile.plates, into: profile)
+            if let kit = saved.plates { restoreKit(kit, intoNew: profile) }
             context.insert(profile)
             summary.profile = .added
         }
@@ -71,11 +64,35 @@ struct BackupRestore {
     }
 
     /// A file's kit can hold what the plate maths can't use. Repair those fields and keep the rest
-    /// of the kit. The profile's bar weight is the profile's own setting and is left as it is.
-    private mutating func restoreKit(_ kit: PlateInventory, into profile: Profile) {
+    /// of the kit.
+    private mutating func repaired(_ kit: PlateInventory) -> PlateInventory {
         let restored = kit.repairedForRestore()
-        profile.plates = restored.kit
         summary.plateKitRepaired = restored.repaired
+        return restored.kit
+    }
+
+    /// The new profile already holds the file's own bar weight, which a restore gives back as
+    /// written. Only a repaired bar changes it, to the repaired kit's.
+    private mutating func restoreKit(_ kit: PlateInventory, intoNew profile: Profile) {
+        let restored = repaired(kit)
+        profile.plates = restored
+        if restored.barKg != kit.barKg { profile.barbellKg = restored.barKg }
+    }
+
+    /// A person moving phones gets their kit; a kit someone changed on this device stays. A device
+    /// kit counts as untouched when it is the commercial-gym preset in its own unit, whatever the
+    /// locale is now. The kits are compared as a restore would leave them, so a repair alone is
+    /// never a difference. The profile's bar weight follows the kit it is given.
+    private mutating func restoreKit(_ kit: PlateInventory, intoExisting profile: Profile) {
+        let device = profile.plates
+        if device == PlateInventory(.commercialGym, system: device.system) {
+            let restored = repaired(kit)
+            guard restored != device else { return }
+            profile.setPlates(restored)
+            summary.plateKitApplied = true
+        } else if kit.repairedForRestore().kit != device.repairedForRestore().kit {
+            summary.plateKitKept = true
+        }
     }
 
     private mutating func restoreCustomExercises() throws {

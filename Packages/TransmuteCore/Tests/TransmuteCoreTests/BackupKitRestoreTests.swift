@@ -6,7 +6,7 @@ import TransmuteTestSupport
 @testable import TransmuteCore
 
 /// A restore into a store that already has a profile applies the file's plate kit only while the
-/// device's kit is still the preset a new profile starts with, so a person moving phones gets their
+/// device's kit is still the commercial-gym preset in its own unit, so a person moving phones gets their
 /// kit and a customised device is never overwritten.
 struct BackupKitRestoreTests {
     /// A kit no preset holds, in the unit the device's own preset isn't, so replacing the device's
@@ -49,6 +49,7 @@ struct BackupKitRestoreTests {
             backup(plates: encoded(Self.fileKit)), into: container.mainContext)
 
         #expect(summary.profile == .kept)
+        #expect(summary.plateKitApplied)
         #expect(!summary.plateKitKept)
         #expect(!summary.plateKitRepaired)
         #expect(try Profile.canonical(in: container.mainContext)?.plates == Self.fileKit)
@@ -62,6 +63,7 @@ struct BackupKitRestoreTests {
         let summary = try DataTransfer.importBackup(backup(plates: plates), into: container.mainContext)
 
         #expect(summary.plateKitRepaired)
+        #expect(summary.plateKitApplied)
         #expect(!summary.plateKitKept)
         var expected = Self.fileKit
         expected.machineStepKg = PlateInventory(.commercialGym, system: expected.system).machineStepKg
@@ -83,16 +85,62 @@ struct BackupKitRestoreTests {
         #expect(summary.workouts.added == 10)
     }
 
-    @MainActor @Test func aKitOfTheOtherUnitIsCustomisedEvenIfItIsAPreset() throws {
-        let otherSystem: UnitSystem = PlateInventory.standard().system == .metric ? .imperial : .metric
-        let other = PlateInventory(.commercialGym, system: otherSystem)
-        let container = try store(kit: other)
+    @MainActor @Test(arguments: UnitSystem.allCases)
+    func theCommercialGymPresetInAnyUnitCountsAsUntouchedWhateverTheLocaleIs(_ system: UnitSystem) throws {
+        let container = try store(kit: PlateInventory(.commercialGym, system: system))
+        let fileKit = PlateInventory(.home, system: system)
+
+        let summary = try DataTransfer.importBackup(backup(plates: encoded(fileKit)), into: container.mainContext)
+
+        #expect(summary.plateKitApplied)
+        #expect(!summary.plateKitKept)
+        #expect(try Profile.canonical(in: container.mainContext)?.plates == fileKit)
+    }
+
+    @MainActor @Test func aHomePresetOnTheDeviceIsCustomisedAndKept() throws {
+        let home = PlateInventory(.home, system: .metric)
+        let container = try store(kit: home)
 
         let summary = try DataTransfer.importBackup(
             backup(plates: encoded(Self.fileKit)), into: container.mainContext)
 
         #expect(summary.plateKitKept)
-        #expect(try Profile.canonical(in: container.mainContext)?.plates == other)
+        #expect(!summary.plateKitApplied)
+        #expect(try Profile.canonical(in: container.mainContext)?.plates == home)
+    }
+
+    @MainActor @Test func theReportDoesNotSayAppliedWhenTheFilesKitIsTheOneTheDeviceHas() throws {
+        let container = try store()
+
+        let summary = try DataTransfer.importBackup(
+            backup(plates: encoded(PlateInventory.standard())), into: container.mainContext)
+
+        #expect(!summary.plateKitApplied)
+        #expect(!summary.plateKitKept)
+    }
+
+    @MainActor @Test func aKitThatDiffersFromTheFilesOnlyByARepairIsNotReportedKept() throws {
+        var mine = Self.fileKit
+        mine.machineStepKg = 250_000
+        let container = try store(kit: mine)
+
+        let summary = try DataTransfer.importBackup(backup(plates: encoded(mine)), into: container.mainContext)
+
+        #expect(!summary.plateKitKept)
+        #expect(!summary.plateKitApplied)
+        #expect(try Profile.canonical(in: container.mainContext)?.plates == mine)
+    }
+
+    @MainActor @Test func aKitThatDiffersFromTheFilesBeyondARepairIsStillReportedKept() throws {
+        var mine = Self.fileKit
+        mine.machineStepKg = 250_000
+        let container = try store(kit: mine)
+        var theirs = Self.fileKit
+        theirs.addPair(ofKg: theirs.kilograms(fromDisplay: 3))
+
+        let summary = try DataTransfer.importBackup(backup(plates: encoded(theirs)), into: container.mainContext)
+
+        #expect(summary.plateKitKept)
     }
 
     @MainActor @Test func aCustomisedKitIsNotReportedKeptWhenTheFileHoldsTheSameKit() throws {
@@ -114,13 +162,40 @@ struct BackupKitRestoreTests {
         #expect(try Profile.canonical(in: container.mainContext)?.plates == PlateInventory.standard())
     }
 
-    @MainActor @Test func theBarWeightOnTheDevicesProfileIsLeftAlone() throws {
+    @MainActor @Test func theBarWeightOnTheDevicesProfileFollowsTheKitItIsGiven() throws {
         let container = try store()
+        let before = try #require(try Profile.canonical(in: container.mainContext)).barbellKg
+        var fileKit = Self.fileKit
+        fileKit.setBarKg(fileKit.kilograms(fromDisplay: 33))
+
+        try DataTransfer.importBackup(backup(plates: encoded(fileKit)), into: container.mainContext)
+
+        let restored = try #require(try Profile.canonical(in: container.mainContext))
+        #expect(restored.barbellKg == fileKit.barKg)
+        #expect(restored.barbellKg != before)
+    }
+
+    @MainActor @Test func theBarWeightOnACustomisedDevicesProfileIsLeftAlone() throws {
+        var mine = PlateInventory.standard()
+        mine.addPair(ofKg: mine.kilograms(fromDisplay: 3))
+        let container = try store(kit: mine)
         let before = try #require(try Profile.canonical(in: container.mainContext)).barbellKg
 
         try DataTransfer.importBackup(backup(plates: encoded(Self.fileKit)), into: container.mainContext)
 
         #expect(try Profile.canonical(in: container.mainContext)?.barbellKg == before)
+    }
+
+    @MainActor @Test func theBarWeightOfANewProfileFollowsARepairedBar() throws {
+        let container = try TransmuteStore.makeTestContainer()
+        var plates = try encoded(Self.fileKit)
+        plates["bars"] = [["kind": "standard", "kg": 0.0]]
+
+        try DataTransfer.importBackup(backup(plates: plates), into: container.mainContext)
+
+        let restored = try #require(try Profile.canonical(in: container.mainContext))
+        #expect(restored.barbellKg == restored.plates.barKg)
+        #expect(restored.barbellKg == PlateInventory(.commercialGym, system: restored.plates.system).barKg)
     }
 
     @MainActor @Test func theCreatePathStillAppliesTheFilesKitAndReportsNothingKept() throws {
@@ -131,6 +206,7 @@ struct BackupKitRestoreTests {
 
         #expect(summary.profile == .added)
         #expect(!summary.plateKitKept)
+        #expect(!summary.plateKitApplied)
         #expect(try Profile.canonical(in: container.mainContext)?.plates == Self.fileKit)
     }
 
