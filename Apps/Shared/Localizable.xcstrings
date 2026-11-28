@@ -6790,7 +6790,7 @@
       }
     },
     "plain.settings.import.profileKeptPlateKitApplied": {
-      "comment": "plain. Result line: the profile was kept, but the backup's plate setup replaced its untouched one.",
+      "comment": "plain. Result line: the profile was kept, the backup's plate setup replaced its own.",
       "extractionState": "manual",
       "localizations": {
         "en": {
