@@ -162,7 +162,7 @@ enum SettingsDataCopy {
     static let profileKeptPlateKitApplied = LocalizedStringResource(
         "plain.settings.import.profileKeptPlateKitApplied",
         defaultValue: "Kept the profile already here and applied this backup's plate setup.",
-        bundle: .main, comment: "plain. Result line: the profile here was kept, but the backup's plate setup replaced its untouched one.")
+        bundle: .main, comment: "plain. Result line: the profile was kept, but the backup's plate setup replaced its untouched one.")
 
     static func unmatchedNames(_ names: String) -> LocalizedStringResource {
         LocalizedStringResource(
