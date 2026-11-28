@@ -71,10 +71,17 @@ struct BackupRestore {
         return restored.kit
     }
 
-    /// The new profile's bar weight follows the kit's, not the file's own copy of it, which nothing
-    /// validates and which a hand-edited file or an older build can leave out of step.
+    /// The new profile already holds the file's own bar weight, which a restore gives back as
+    /// written. It follows the kit's bar when the repair changed that bar, or when the file's own
+    /// copy is a weight the setup screen wouldn't take, which counts as a repair too.
     private mutating func restoreKit(_ kit: PlateInventory, intoNew profile: Profile) {
-        profile.setPlates(repaired(kit))
+        let restored = repaired(kit)
+        profile.plates = restored
+        let ownCopyIsReal = PlateInventory.accepts(kg: profile.barbellKg)
+        if restored.barKg != kit.barKg || !ownCopyIsReal {
+            profile.barbellKg = restored.barKg
+            if !ownCopyIsReal { summary.plateKitRepaired = true }
+        }
     }
 
     /// A person moving phones gets their kit; a kit someone changed on this device stays. A device

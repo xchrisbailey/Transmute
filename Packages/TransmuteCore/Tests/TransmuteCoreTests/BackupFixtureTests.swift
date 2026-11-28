@@ -54,12 +54,7 @@ struct BackupFixtureTests {
         let again = try DataTransfer.exportBackup(
             from: context, exportedAt: backup.exportedAt, appVersion: backup.appVersion)
 
-        // The fixture's `barbellKg` (20) disagrees with its imperial kit's bar (20.41), which a
-        // restore puts right. Everything else comes back as it was written.
-        var expected = backup
-        let bar = expected.profile?.plates?.barKg
-        expected.profile?.barbellKg = bar
-        #expect(again == (try expected.encoded()))
+        #expect(again == data)
     }
 
     @Test func workoutsAttachToTheDaysOfAPlanAlreadyHere() throws {
@@ -107,9 +102,8 @@ struct BackupFixtureTests {
         profile.limitationAreas = [.knee]
         profile.progression = ProgressionSettings(upperBodyKg: 2, heldExerciseIDs: ["back-squat"])
         profile.knownLifts = [KnownLift(exerciseID: "bench-press", weightKg: 80, reps: 5)]
-        var kit = PlateInventory(.home, system: .imperial)
-        kit.setBarKg(15)
-        profile.setPlates(kit)
+        profile.barbellKg = 15
+        profile.plates = PlateInventory(.home, system: .imperial)
         profile.unitSystem = .imperial
         profile.weightUnit = .metric
         profile.heightUnit = .imperial

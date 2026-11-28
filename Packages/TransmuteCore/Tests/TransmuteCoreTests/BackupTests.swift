@@ -19,7 +19,6 @@ struct BackupTests {
     /// Health ids, a fractional date and a session still running.
     private func fill(_ context: ModelContext) throws {
         let (profile, plan) = SampleData.insert(into: context, now: now)
-        profile.setPlates(profile.plates)
         profile.knownLifts = [KnownLift(exerciseID: "back-squat", weightKg: 100, reps: 3)]
         profile.limitationAreas = [.shoulder]
         profile.heightUnit = .metric

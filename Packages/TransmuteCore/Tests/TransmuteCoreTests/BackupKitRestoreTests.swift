@@ -199,17 +199,29 @@ struct BackupKitRestoreTests {
         #expect(restored.barbellKg == PlateInventory(.commercialGym, system: restored.plates.system).barKg)
     }
 
-    @MainActor @Test(arguments: [0.0, 15, 1e300])
-    func aNewProfilesBarWeightFollowsTheKitWhateverTheFilesOwnCopyOfItSays(_ fileBarbellKg: Double) throws {
+    @MainActor @Test(arguments: [0.0, -20, 1e300, PlateInventory.heaviestPlausibleKg + 1])
+    func aNewProfilesBarWeightThatCouldNotBeRealFollowsTheKitAndIsReportedRepaired(_ fileBarbellKg: Double) throws {
         let container = try TransmuteStore.makeTestContainer()
 
         let summary = try DataTransfer.importBackup(
             backup(plates: encoded(Self.fileKit), barbellKg: fileBarbellKg), into: container.mainContext)
 
-        #expect(!summary.plateKitRepaired)
+        #expect(summary.plateKitRepaired)
         let restored = try #require(try Profile.canonical(in: container.mainContext))
         #expect(restored.plates == Self.fileKit)
         #expect(restored.barbellKg == Self.fileKit.barKg)
+    }
+
+    @MainActor @Test func aNewProfilesBarWeightTheScreenWouldTakeIsGivenBackAsWrittenEvenIfTheKitsBarDiffers() throws {
+        let container = try TransmuteStore.makeTestContainer()
+
+        let summary = try DataTransfer.importBackup(
+            backup(plates: encoded(Self.fileKit), barbellKg: 15), into: container.mainContext)
+
+        #expect(!summary.plateKitRepaired)
+        let restored = try #require(try Profile.canonical(in: container.mainContext))
+        #expect(restored.plates == Self.fileKit)
+        #expect(restored.barbellKg == 15)
     }
 
     @MainActor @Test func theCreatePathStillAppliesTheFilesKitAndReportsNothingKept() throws {
