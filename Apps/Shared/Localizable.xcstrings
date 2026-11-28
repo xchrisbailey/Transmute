@@ -6741,6 +6741,18 @@
         }
       }
     },
+    "plain.settings.import.plateKitKept": {
+      "comment": "plain. Result line: this device's plate setup was kept over the backup's.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept this device's plate setup."
+          }
+        }
+      }
+    },
     "plain.settings.import.plateKitRepaired": {
       "comment": "plain. Result line: some of a backup's plate settings were reset or left out.",
       "extractionState": "manual",
@@ -6773,6 +6785,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "The profile already here was kept as it is."
+          }
+        }
+      }
+    },
+    "plain.settings.import.profileKeptPlateKitApplied": {
+      "comment": "plain. Result line: the profile was kept, the backup's plate setup replaced its own.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept the profile already here and applied this backup's plate setup."
           }
         }
       }

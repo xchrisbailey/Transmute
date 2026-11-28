@@ -24,9 +24,13 @@ public struct ImportSummary: Equatable, Sendable {
 
     public var source: Source
     public var profile = ProfileOutcome.absent
-    /// Some of the file's plate settings couldn't be real, so the new profile's kit has them reset or
-    /// dropped and keeps the rest.
+    /// Some of the file's plate settings couldn't be real, so the kit restored from it has them reset
+    /// or dropped and keeps the rest.
     public var plateKitRepaired = false
+    /// The store's profile still had its untouched plate kit, so the file's replaced it with a different one.
+    public var plateKitApplied = false
+    /// The store's profile was customised, so its plate kit was kept over a different one in the file.
+    public var plateKitKept = false
     public var bodyweights = Count()
     public var customExercises = Count()
     public var plans = Count()
