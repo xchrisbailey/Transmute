@@ -7,7 +7,7 @@ struct Hundredths: Hashable, Comparable, AdditiveArithmetic, Sendable {
 
     static let zero = Hundredths(count: 0)
 
-    private init(count: Int) {
+    init(count: Int) {
         self.count = count
     }
 
