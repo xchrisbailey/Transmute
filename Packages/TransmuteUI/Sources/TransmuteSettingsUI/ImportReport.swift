@@ -15,11 +15,12 @@ struct ImportReport: Equatable {
         if !summary.addedAnything { lines.append(SettingsDataCopy.importAllThere) }
         switch summary.profile {
         case .added: lines.append(SettingsDataCopy.profileAdded)
-        case .kept: lines.append(SettingsDataCopy.profileKept)
+        case .kept:
+            lines.append(
+                summary.plateKitApplied ? SettingsDataCopy.profileKeptPlateKitApplied : SettingsDataCopy.profileKept)
         case .absent: break
         }
         if summary.plateKitRepaired { lines.append(SettingsDataCopy.plateKitRepaired) }
-        if summary.plateKitApplied { lines.append(SettingsDataCopy.plateKitApplied) }
         if summary.plateKitKept { lines.append(SettingsDataCopy.plateKitKept) }
         let counts: [(Int, (Int) -> LocalizedStringResource)] = [
             (summary.workouts.added, SettingsDataCopy.workoutsAdded),

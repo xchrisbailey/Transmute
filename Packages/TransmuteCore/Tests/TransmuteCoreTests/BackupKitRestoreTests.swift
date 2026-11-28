@@ -18,11 +18,12 @@ struct BackupKitRestoreTests {
         return kit
     }()
 
-    private func backup(plates: [String: Any]?) throws -> Data {
+    private func backup(plates: [String: Any]?, barbellKg: Double? = nil) throws -> Data {
         let url = try #require(Bundle.module.url(forResource: "Fixtures/backup-d9dbad2", withExtension: "json"))
         var backup = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         var profile = try #require(backup["profile"] as? [String: Any])
         profile["plates"] = plates
+        if let barbellKg { profile["barbellKg"] = barbellKg }
         backup["profile"] = profile
         return try JSONSerialization.data(withJSONObject: backup)
     }
@@ -196,6 +197,19 @@ struct BackupKitRestoreTests {
         let restored = try #require(try Profile.canonical(in: container.mainContext))
         #expect(restored.barbellKg == restored.plates.barKg)
         #expect(restored.barbellKg == PlateInventory(.commercialGym, system: restored.plates.system).barKg)
+    }
+
+    @MainActor @Test(arguments: [0.0, 15, 1e300])
+    func aNewProfilesBarWeightFollowsTheKitWhateverTheFilesOwnCopyOfItSays(_ fileBarbellKg: Double) throws {
+        let container = try TransmuteStore.makeTestContainer()
+
+        let summary = try DataTransfer.importBackup(
+            backup(plates: encoded(Self.fileKit), barbellKg: fileBarbellKg), into: container.mainContext)
+
+        #expect(!summary.plateKitRepaired)
+        let restored = try #require(try Profile.canonical(in: container.mainContext))
+        #expect(restored.plates == Self.fileKit)
+        #expect(restored.barbellKg == Self.fileKit.barKg)
     }
 
     @MainActor @Test func theCreatePathStillAppliesTheFilesKitAndReportsNothingKept() throws {

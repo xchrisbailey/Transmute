@@ -98,8 +98,8 @@ struct DataTransferScreenTests {
         summary.workouts = .init(added: 2)
         #expect(
             text(ImportReport(summary).lines) == [
-                "From a Transmute backup.", "The profile already here was kept as it is.",
-                "Applied the plate setup from this backup.", "Workouts added: 2",
+                "From a Transmute backup.",
+                "Kept the profile already here and applied this backup's plate setup.", "Workouts added: 2",
             ])
     }
 

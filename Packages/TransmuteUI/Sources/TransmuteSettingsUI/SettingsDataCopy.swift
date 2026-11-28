@@ -159,6 +159,11 @@ enum SettingsDataCopy {
         defaultValue: "The profile already here was kept as it is.",
         bundle: .main, comment: "plain. Result line.")
 
+    static let profileKeptPlateKitApplied = LocalizedStringResource(
+        "plain.settings.import.profileKeptPlateKitApplied",
+        defaultValue: "Kept the profile already here and applied this backup's plate setup.",
+        bundle: .main, comment: "plain. Result line: the profile here was kept, but the backup's plate setup replaced its untouched one.")
+
     static func unmatchedNames(_ names: String) -> LocalizedStringResource {
         LocalizedStringResource(
             "plain.settings.import.unmatchedNames",
@@ -304,11 +309,6 @@ extension SettingsDataCopy {
             Some plate settings in this file couldn't be read and were reset. You can check them in Settings.
             """,
         bundle: .main, comment: "plain. Result line: some of a backup's plate settings were reset or left out.")
-
-    static let plateKitApplied = LocalizedStringResource(
-        "plain.settings.import.plateKitApplied",
-        defaultValue: "Applied the plate setup from this backup.",
-        bundle: .main, comment: "plain. Result line: the backup's plate setup replaced this device's untouched one.")
 
     static let plateKitKept = LocalizedStringResource(
         "plain.settings.import.plateKitKept",

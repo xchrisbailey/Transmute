@@ -6741,18 +6741,6 @@
         }
       }
     },
-    "plain.settings.import.plateKitApplied": {
-      "comment": "plain. Result line: the backup's plate setup replaced this device's untouched one.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Applied the plate setup from this backup."
-          }
-        }
-      }
-    },
     "plain.settings.import.plateKitKept": {
       "comment": "plain. Result line: this device's plate setup was kept over the backup's.",
       "extractionState": "manual",
@@ -6797,6 +6785,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "The profile already here was kept as it is."
+          }
+        }
+      }
+    },
+    "plain.settings.import.profileKeptPlateKitApplied": {
+      "comment": "plain. Result line: the profile here was kept, but the backup's plate setup replaced its untouched one.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept the profile already here and applied this backup's plate setup."
           }
         }
       }
