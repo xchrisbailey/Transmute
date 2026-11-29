@@ -28,9 +28,9 @@ extension SchemaV2 {
         /// loads. Starts as the commercial-gym preset in the locale's unit.
         public var plates = PlateInventory.standard()
         /// Legacy: the overall system a V1 build wrote, which every unit without its own choice
-        /// followed. Nothing writes it any more and only `foldUnitSystem()` reads it, which copies it
-        /// into the units below and clears it. SchemaV3 drops it once no V1 build is left on any
-        /// device.
+        /// followed. Nothing writes it any more. `unitChoices` reads it, so a profile that hasn't
+        /// been folded still shows what V1 showed; `foldUnitSystem()` copies it into the units below
+        /// and clears it, so it syncs there. SchemaV3 drops it once no V1 build is left on any device.
         public var unitSystemRaw: String?
         /// The unit for weights, heights and distances; `nil` follows the device. Read them through
         /// `Units(profile)`.

@@ -36,9 +36,7 @@ public struct OnboardingSettings: Equatable, Sendable {
     }
 
     public func apply(to profile: Profile) {
-        profile.weightUnit = weightUnit
-        profile.heightUnit = heightUnit
-        profile.distanceUnit = distanceUnit
+        profile.setUnitChoices(UnitChoices(weight: weightUnit, height: heightUnit, distance: distanceUnit))
         profile.plates = plates
     }
 }

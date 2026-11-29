@@ -26,6 +26,19 @@ struct UnitSettingsTests {
             UnitSettings(profile, locale: france) == UnitSettings(weight: .imperial, height: .imperial, distance: nil))
     }
 
+    @Test func anUnfoldedProfileShowsAndEditsAsV1DidAndApplyingClearsTheLegacySystem() {
+        let profile = Profile()
+        profile.unitSystemRaw = "imperial"
+        #expect(
+            UnitSettings(profile, locale: france)
+                == UnitSettings(weight: .imperial, height: .imperial, distance: .imperial))
+        var settings = UnitSettings(profile, locale: france)
+        settings.distance = nil
+        settings.apply(to: profile)
+        #expect(profile.unitSystemRaw == nil)
+        #expect(UnitSettings(profile, locale: france) == settings)
+    }
+
     @Test func applyingWritesEachUnit() {
         let profile = Profile()
         profile.heightUnit = .imperial

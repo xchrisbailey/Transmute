@@ -37,7 +37,8 @@ public enum TransmuteStore {
     /// The one container an app's process uses: its windows and its App Intents read
     /// and write through this, so an intent's save shows up on screen and the synced store is
     /// only opened once. It also runs the unit fold the first time anything in the process asks
-    /// for the store, before a screen or an intent reads a profile.
+    /// for the store. Reads don't depend on it, since `Profile.unitChoices` resolves the legacy
+    /// system itself; the fold moves that value into the synced units so SchemaV3 can drop it.
     public static let shared: ModelContainer = {
         let container = makeAppContainer()
         do {

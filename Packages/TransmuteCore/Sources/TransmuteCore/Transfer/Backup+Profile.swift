@@ -34,6 +34,11 @@ struct ProfileBackup: Codable, Equatable {
 
     init(_ profile: Profile) {
         for setting in Self.settings { setting.read(profile, &self) }
+        // A profile not yet folded exports the units a V1 build showed, so the file never loses them.
+        let choices = profile.unitChoices
+        weightUnit = choices.weight?.rawValue
+        heightUnit = choices.height?.rawValue
+        distanceUnit = choices.distance?.rawValue
         bodyweights = (profile.bodyweights ?? []).map(BodyweightBackup.init).sorted {
             ($0.date, $0.kg) < ($1.date, $1.kg)
         }

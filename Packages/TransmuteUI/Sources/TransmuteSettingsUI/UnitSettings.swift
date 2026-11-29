@@ -18,15 +18,14 @@ struct UnitSettings: Equatable {
     }
 
     init(_ profile: Profile, locale: Locale = .current) {
-        weight = profile.weightUnit ?? .preferred(for: locale)
-        height = profile.heightUnit
-        distance = profile.distanceUnit
+        let choices = profile.unitChoices
+        weight = choices.weight ?? .preferred(for: locale)
+        height = choices.height
+        distance = choices.distance
     }
 
     func apply(to profile: Profile) {
-        profile.weightUnit = weight
-        profile.heightUnit = height
-        profile.distanceUnit = distance
+        profile.setUnitChoices(UnitChoices(weight: weight, height: height, distance: distance))
     }
 }
 

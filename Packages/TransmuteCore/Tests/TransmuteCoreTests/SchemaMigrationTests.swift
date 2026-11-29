@@ -142,4 +142,39 @@ struct SchemaMigrationTests {
         let profile = try #require(try Profile.canonical(in: context))
         #expect(profile.weightUnit == .imperial && profile.unitSystemRaw == nil)
     }
+
+    /// A widget opens the store with the migration plan and never folds. A profile a V1 build
+    /// made as "metric on a US phone" must still read in kilograms there.
+    @Test func aWidgetReadingAMigratedStoreWithoutTheFoldFormatsInTheProfilesUnits() throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        _ = try Self.writeV1Store(V1Profile(system: .metric), in: directory)
+        let calendar = Calendar(identifier: .iso8601)
+        let monday = calendar.dateInterval(of: .weekOfYear, for: Date(timeIntervalSince1970: 1_790_000_000))!.start
+        do {
+            let context = ModelContext(try Self.reopen(directory))
+            let plan = try #require(try context.fetch(FetchDescriptor<Plan>()).first)
+            plan.startDate = monday
+            plan.weekCount = 1
+            let day = PlanDay(week: 1, weekday: 1, focus: "Upper")
+            let exercise = PlannedExercise(exerciseID: "bench-press", order: 0)
+            for index in 0..<3 {
+                let set = PlannedSet(order: index)
+                set.targetReps = 5
+                set.targetLoadKg = 80
+                exercise.sets?.append(set)
+            }
+            day.exercises?.append(exercise)
+            plan.days?.append(day)
+            try context.save()
+        }
+
+        let context = ModelContext(try Self.reopen(directory))
+        let glance = try TodayGlance.load(
+            from: context, on: monday.addingTimeInterval(12 * 3_600), calendar: calendar,
+            locale: Locale(identifier: "en_US"))
+
+        #expect(glance.nextLift?.text == "Bench press 3×5 · 80 kg")
+        #expect(try Profile.canonical(in: context)?.unitSystemRaw == "metric")
+    }
 }

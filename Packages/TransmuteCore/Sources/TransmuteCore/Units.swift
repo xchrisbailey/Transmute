@@ -61,8 +61,8 @@ public struct Units: Sendable {
 
     /// The units a profile asks for. With no profile, the locale's.
     public init(_ profile: Profile?, locale: Locale = .current) {
-        self.init(
-            weight: profile?.weightUnit, height: profile?.heightUnit, distance: profile?.distanceUnit, locale: locale)
+        let choices = profile?.unitChoices ?? UnitChoices()
+        self.init(weight: choices.weight, height: choices.height, distance: choices.distance, locale: locale)
     }
 
     /// The symbol a weight is shown with: "kg" or "lb".
