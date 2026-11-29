@@ -5,8 +5,8 @@ import TransmuteCore
 @testable import TransmuteUI
 
 struct RecordFormatTests {
-    let metric = Units(system: .metric, locale: Locale(identifier: "en_GB"))
-    let imperial = Units(system: .imperial, locale: Locale(identifier: "en_US"))
+    let metric = Units(all: .metric, locale: Locale(identifier: "en_GB"))
+    let imperial = Units(all: .imperial, locale: Locale(identifier: "en_US"))
 
     func label(_ mark: RecordMark, _ units: Units) -> String {
         String(localized: RecordFormat.label(mark, units: units))

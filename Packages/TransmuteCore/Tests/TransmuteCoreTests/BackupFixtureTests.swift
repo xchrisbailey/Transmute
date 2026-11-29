@@ -34,9 +34,12 @@ struct BackupFixtureTests {
         #expect(profile.sex == .female)
         #expect(profile.heightCm == 171)
         #expect(profile.birthYear == 1990)
+        // The file's overall `unitSystem` of imperial went to the units it left unchosen.
         #expect(profile.heightUnit == .metric)
-        #expect(profile.weightUnit == nil)
-        #expect(profile.unitSystem == .imperial)
+        #expect(profile.weightUnit == .imperial)
+        #expect(profile.distanceUnit == .imperial)
+        #expect(profile.unitSystemRaw == nil)
+        #expect(profile.plates.barKg == 20.411_656_650_451_594)
         #expect(profile.limitationAreas == [.shoulder])
         #expect(profile.knownLifts.first?.weightKg == 100)
         #expect(profile.preferences.workingRestSeconds == 120)
@@ -46,15 +49,35 @@ struct BackupFixtureTests {
         #expect(records.allSatisfy { $0.set != nil })
     }
 
-    @Test func theFixtureWritesBackAsTheSameBytes() throws {
+    /// The fixture is a V1 file, which carries `barbellKg` and `unitSystem`. A restore folds
+    /// `unitSystem` into the units that had no choice, and an export writes neither key, so what
+    /// comes back is the fixture with exactly that change: the two keys gone and the units the
+    /// fold filled in. Everything else, down to the byte, is what the file held.
+    @Test func theFixtureWritesBackAsTheSameBytesExceptTheLegacyKeys() throws {
         let data = try fixture()
         let backup = try Backup(data: data)
-        try DataTransfer.importBackup(data, into: context)
+        let profile = try #require(backup.profile)
+        #expect(profile.barbellKg == 20)
+        #expect(profile.unitSystem == "imperial")
+        #expect(profile.weightUnit == nil && profile.distanceUnit == nil)
+        // The encoder reproduces the file, so any difference below is a change to the profile.
+        #expect(try backup.encoded() == data)
 
+        try DataTransfer.importBackup(data, into: context)
         let again = try DataTransfer.exportBackup(
             from: context, exportedAt: backup.exportedAt, appVersion: backup.appVersion)
 
-        #expect(again == data)
+        var expected = backup
+        expected.profile?.barbellKg = nil
+        expected.profile?.unitSystem = nil
+        expected.profile?.weightUnit = "imperial"
+        expected.profile?.distanceUnit = "imperial"
+        #expect(try Backup(data: again) == expected)
+        #expect(again == (try expected.encoded()))
+        let written = try #require(JSONSerialization.jsonObject(with: again) as? [String: Any])
+        let writtenProfile = try #require(written["profile"] as? [String: Any])
+        #expect(writtenProfile["barbellKg"] == nil)
+        #expect(writtenProfile["unitSystem"] == nil)
     }
 
     @Test func workoutsAttachToTheDaysOfAPlanAlreadyHere() throws {
@@ -102,9 +125,7 @@ struct BackupFixtureTests {
         profile.limitationAreas = [.knee]
         profile.progression = ProgressionSettings(upperBodyKg: 2, heldExerciseIDs: ["back-squat"])
         profile.knownLifts = [KnownLift(exerciseID: "bench-press", weightKg: 80, reps: 5)]
-        profile.barbellKg = 15
         profile.plates = PlateInventory(.home, system: .imperial)
-        profile.unitSystem = .imperial
         profile.weightUnit = .metric
         profile.heightUnit = .imperial
         profile.distanceUnit = .metric
@@ -128,8 +149,8 @@ struct BackupFixtureTests {
         #expect(written["equipment"] as? [String] == ["kettlebell"])
         #expect(written["limitations"] as? String == "Left knee")
         #expect(written["limitationAreas"] as? [String] == ["knee"])
-        #expect(written["barbellKg"] as? Double == 15)
-        #expect(written["unitSystem"] as? String == "imperial")
+        #expect(written["barbellKg"] == nil)
+        #expect(written["unitSystem"] == nil)
         #expect(written["weightUnit"] as? String == "metric")
         #expect(written["heightUnit"] as? String == "imperial")
         #expect(written["distanceUnit"] as? String == "metric")
@@ -160,9 +181,8 @@ struct BackupFixtureTests {
         #expect(restored.limitationAreas == [.knee])
         #expect(restored.progression == profile.progression)
         #expect(restored.knownLifts == profile.knownLifts)
-        #expect(restored.barbellKg == 15)
         #expect(restored.plates == profile.plates)
-        #expect(restored.unitSystem == .imperial)
+        #expect(restored.unitSystemRaw == nil)
         #expect(restored.weightUnit == .metric)
         #expect(restored.heightUnit == .imperial)
         #expect(restored.distanceUnit == .metric)

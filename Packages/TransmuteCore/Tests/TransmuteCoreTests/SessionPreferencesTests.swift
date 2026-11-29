@@ -19,7 +19,7 @@ struct SessionPreferencesTests {
     func fixture(rest: Double? = nil, plannedWarmUp: Bool = false) throws -> (profile: Profile, day: PlanDay) {
         let profile = Profile()
         profile.equipment = [.barbell, .rack, .bench]
-        profile.unitSystem = .metric
+        profile.weightUnit = .metric
         profile.plates = PlateInventory(.commercialGym, system: .metric)
         context.insert(profile)
         let plan = Plan(name: "Test", startDate: now)

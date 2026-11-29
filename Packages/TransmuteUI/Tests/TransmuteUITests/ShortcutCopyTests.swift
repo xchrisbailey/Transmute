@@ -104,7 +104,7 @@ struct ShortcutCopyTests {
     }
 
     @Test func workoutSummariesSayExercisesAndVolume() {
-        let units = Units(system: .metric, locale: Locale(identifier: "en_GB"))
+        let units = Units(all: .metric, locale: Locale(identifier: "en_GB"))
         let lifted = WorkoutSummary(sets: 18, exercises: 6, volumeKg: 8_420, duration: 3_130)
         #expect(ShortcutCopy.workoutSummary(lifted, units: units) == "6 exercises · 8,420 kg")
         let run = WorkoutSummary(sets: 4, exercises: 2, volumeKg: 0, duration: 1_200)

@@ -63,7 +63,7 @@ struct BackupTests {
         func count<Model: PersistentModel>(_ model: Model.Type) throws -> Int {
             try context.fetchCount(FetchDescriptor<Model>())
         }
-        return try SchemaV1.models.map { try count($0) }
+        return try SchemaV2.models.map { try count($0) }
     }
 
     @Test func exportRoundTripsThroughImport() throws {
@@ -113,7 +113,7 @@ struct BackupTests {
         }
         let profile = try #require(try fresh.fetch(FetchDescriptor<Profile>()).first)
         #expect(profile.schedule.commitments.count == 3)
-        #expect(profile.unitSystem == .imperial)
+        #expect(profile.weightUnit == .imperial)
         #expect(profile.knownLifts.first?.weightKg == 100)
         #expect(profile.heightUnit == .metric)
         #expect(profile.preferences.workingRestSeconds == 120)

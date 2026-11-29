@@ -71,29 +71,21 @@ struct BackupRestore {
         return restored.kit
     }
 
-    /// The new profile already holds the file's own bar weight, which a restore gives back as
-    /// written. It follows the kit's bar when the repair changed that bar, or when the file's own
-    /// copy is a weight the setup screen wouldn't take, which counts as a repair too.
+    /// A new profile takes the file's kit, with whatever the plate maths can't use repaired.
     private mutating func restoreKit(_ kit: PlateInventory, intoNew profile: Profile) {
-        let restored = repaired(kit)
-        profile.plates = restored
-        let ownCopyIsReal = PlateInventory.accepts(kg: profile.barbellKg)
-        if restored.barKg != kit.barKg || !ownCopyIsReal {
-            profile.barbellKg = restored.barKg
-            if !ownCopyIsReal { summary.plateKitRepaired = true }
-        }
+        profile.plates = repaired(kit)
     }
 
     /// A person moving phones gets their kit; a kit someone changed on this device stays. A device
     /// kit counts as untouched when it is the commercial-gym preset in its own unit, whatever the
     /// locale is now. The kits are compared as a restore would leave them, so a repair alone is
-    /// never a difference. The profile's bar weight follows the kit it is given.
+    /// never a difference.
     private mutating func restoreKit(_ kit: PlateInventory, intoExisting profile: Profile) {
         let device = profile.plates
         if device == PlateInventory(.commercialGym, system: device.system) {
             let restored = repaired(kit)
             guard restored != device else { return }
-            profile.setPlates(restored)
+            profile.plates = restored
             summary.plateKitApplied = true
         } else if kit.repairedForRestore().kit != device.repairedForRestore().kit {
             summary.plateKitKept = true

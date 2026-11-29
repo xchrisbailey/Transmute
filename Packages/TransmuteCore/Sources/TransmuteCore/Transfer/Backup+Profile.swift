@@ -20,14 +20,17 @@ struct ProfileBackup: Codable, Equatable {
     var limitationAreas: [String]?
     var progression: ProgressionSettings?
     var knownLifts: [KnownLift]?
-    var barbellKg: Double?
     var plates: PlateInventory?
-    var unitSystem: String?
     var weightUnit: String?
     var heightUnit: String?
     var distanceUnit: String?
     var preferences: WorkoutPreferences?
     var bodyweights: [BodyweightBackup]?
+    /// Written by V1 builds and read, never written: `unitSystem` is folded into the units on
+    /// restore, and `barbellKg` was a copy of `plates`' bar, which a restore takes from `plates`.
+    /// A new backup leaves both `nil`, so neither key is in the file.
+    var barbellKg: Double?
+    var unitSystem: String?
 
     init(_ profile: Profile) {
         for setting in Self.settings { setting.read(profile, &self) }
@@ -36,9 +39,12 @@ struct ProfileBackup: Codable, Equatable {
         }
     }
 
-    /// Writes everything but the bodyweights, which the restore merges one by one.
+    /// Writes everything but the bodyweights, which the restore merges one by one. A V1 file's
+    /// overall unit system lands in the units that have no choice of their own.
     func apply(to profile: Profile) {
         for setting in Self.settings { setting.write(self, profile) }
+        profile.unitSystemRaw = unitSystem
+        profile.foldUnitSystem()
     }
 
     /// Where each setting lives on the profile. Adding one is a property above and a line here.
@@ -59,9 +65,7 @@ struct ProfileBackup: Codable, Equatable {
             Setting(\.limitationAreas, \.limitationAreasRaw),
             Setting(\.progression, \.progression),
             Setting(\.knownLifts, \.knownLifts),
-            Setting(\.barbellKg, \.barbellKg),
             Setting(\.plates, \.plates),
-            Setting(\.unitSystem, optional: \.unitSystemRaw),
             Setting(\.weightUnit, optional: \.weightUnitRaw),
             Setting(\.heightUnit, optional: \.heightUnitRaw),
             Setting(\.distanceUnit, optional: \.distanceUnitRaw),

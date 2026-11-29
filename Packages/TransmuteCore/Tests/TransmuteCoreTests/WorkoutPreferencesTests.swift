@@ -95,11 +95,11 @@ struct WorkoutPreferencesTests {
         #expect(WorkoutPreferences.stored(in: context) == chosen)
     }
 
-    @Test func eachQuantityFollowsTheSystemUntilChosen() {
-        let units = Units(system: .imperial, locale: Locale(identifier: "en_GB"))
+    @Test func eachQuantityHasItsOwnUnit() {
+        let units = Units(all: .imperial, locale: Locale(identifier: "en_GB"))
         #expect(units.weight == .imperial && units.height == .imperial && units.distance == .imperial)
-        let mixed = Units(system: .metric, weight: .imperial, distance: .imperial, locale: Locale(identifier: "en_GB"))
-        #expect(mixed.system == .metric)
+        let mixed = Units(weight: .imperial, height: .metric, distance: .imperial, locale: Locale(identifier: "en_GB"))
+        #expect(mixed.height == .metric)
         #expect(mixed.weightSymbol == "lb")
         #expect(mixed.formatWeight(kg: 79.378_660_8) == "175 lb")
         #expect(abs(mixed.kilograms(fromDisplay: 175) - 79.378_660_8) < 1e-4)
@@ -111,7 +111,8 @@ struct WorkoutPreferencesTests {
         #expect(Units(nil, locale: Locale(identifier: "de_DE")).weight == .metric)
         let profile = Profile()
         #expect(Units(profile, locale: Locale(identifier: "en_US")).weight == .imperial)
-        profile.unitSystem = .metric
+        profile.weightUnit = .metric
+        profile.distanceUnit = .metric
         profile.heightUnit = .imperial
         let units = Units(profile, locale: Locale(identifier: "en_US"))
         #expect(units.weight == .metric && units.distance == .metric)
@@ -121,20 +122,20 @@ struct WorkoutPreferencesTests {
 
     @Test func savingADraftKeepsUnitsChosenOnTheirOwn() {
         let profile = Profile()
-        profile.unitSystem = .metric
+        profile.heightUnit = .metric
         profile.weightUnit = .imperial
         let units = Units(profile, locale: Locale(identifier: "en_GB"))
         #expect(units.weight == .imperial)
         #expect(units.height == .metric)
         ProfileDraft(profile).apply(to: profile)
-        #expect(profile.unitSystem == .metric)
         #expect(profile.weightUnit == .imperial)
-        #expect(profile.heightUnit == nil)
+        #expect(profile.heightUnit == .metric)
+        #expect(profile.distanceUnit == nil)
     }
 
     @Test func savingADraftDoesNotPinTheDeviceSystem() {
         let profile = Profile()
         ProfileDraft(profile).apply(to: profile)
-        #expect(profile.unitSystem == nil)
+        #expect(profile.weightUnit == nil && profile.heightUnit == nil && profile.distanceUnit == nil)
     }
 }

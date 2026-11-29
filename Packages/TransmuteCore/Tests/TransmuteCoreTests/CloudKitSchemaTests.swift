@@ -16,13 +16,13 @@
         }
 
         /// SwiftData stores the nested settings as composite attributes, one column per member,
-        /// not as an encoded blob, so a member added to one is a new column. That is a SchemaV2
+        /// not as an encoded blob, so a member added to one is a new column. That is a SchemaV3
         /// change whatever the type's `init(from:)` does with a backup that lacks it.
         @Test func theProfileKeepsItsColumns() throws {
             let profile = try #require(try TransmuteStore.cloudKitSchemaModel().entitiesByName["Profile"])
             #expect(
                 profile.attributesByName.keys.sorted() == [
-                    "barbellKg", "birthYear", "createdAt", "distanceUnitRaw", "equipmentRaw", "experienceRaw",
+                    "birthYear", "createdAt", "distanceUnitRaw", "equipmentRaw", "experienceRaw",
                     "goalTagsRaw", "goalText", "heightCm", "heightUnitRaw", "id", "knownLifts",
                     "limitationAreasRaw", "limitations", "plates", "preferences", "progression", "schedule",
                     "sexRaw", "sports", "unitSystemRaw", "weightUnitRaw",

@@ -37,7 +37,7 @@ struct ProfileDraftTests {
     @Test func tennisPlayerSavesExactly() throws {
         var draft = ProfileDraft()
         draft.heightCm = Units.centimetres(feet: 5, inches: 9)
-        draft.weightKg = Units(system: .imperial).kilograms(fromDisplay: 175)
+        draft.weightKg = Units(all: .imperial).kilograms(fromDisplay: 175)
         draft.experience = .intermediate
         draft.goalText = "Improve overall performance on the court"
         draft.goalTags = [.sportPerformance]
@@ -55,7 +55,7 @@ struct ProfileDraftTests {
         try container.mainContext.save()
 
         #expect(Units.feetAndInches(cm: try #require(profile.heightCm)) == (5, 9))
-        #expect(Units(system: .imperial).formatWeight(kg: try #require(profile.latestBodyweightKg)) == "175 lb")
+        #expect(Units(all: .imperial).formatWeight(kg: try #require(profile.latestBodyweightKg)) == "175 lb")
         #expect(profile.sports == ["tennis, 4.0 NTRP, plays 3× a week"])
         #expect(profile.schedule.commitments.first?.label == "Match")
         #expect(profile.knownLifts.count == 1)
@@ -138,15 +138,14 @@ struct ProfileDraftTests {
         draft.heightCm = 175
         draft.weightKg = 79
 
-        profile.unitSystem = .imperial
+        profile.heightUnit = .imperial
         profile.weightUnit = .metric
-        profile.setPlates(PlateInventory(.home, system: .imperial))
+        profile.plates = PlateInventory(.home, system: .imperial)
         draft.apply(to: profile)
 
-        #expect(profile.unitSystem == .imperial)
+        #expect(profile.heightUnit == .imperial)
         #expect(profile.weightUnit == .metric)
         #expect(profile.plates == PlateInventory(.home, system: .imperial))
-        #expect(profile.barbellKg == profile.plates.barKg)
         #expect(profile.heightCm == 175)
     }
 
@@ -173,45 +172,44 @@ struct OnboardingSettingsTests {
 
     @Test func followsTheDeviceUntilAnotherSystemIsPicked() {
         var settings = OnboardingSettings(locale: american)
-        #expect(settings.unitSystem == nil)
+        #expect(settings.weightUnit == nil)
         #expect(settings.units(locale: american).weight == .imperial)
         #expect(settings.units(locale: german).weight == .metric)
 
         settings.select(.metric, locale: american)
-        #expect(settings.unitSystem == .metric)
+        #expect(settings.weightUnit == .metric && settings.heightUnit == .metric && settings.distanceUnit == .metric)
         #expect(settings.units(locale: american).weight == .metric)
 
         settings.select(.imperial, locale: american)
-        #expect(settings.unitSystem == nil)
+        #expect(settings.weightUnit == nil && settings.heightUnit == nil && settings.distanceUnit == nil)
     }
 
     @Test func aNewProfileFollowingTheDeviceIsNotPinned() {
         let profile = Profile()
         container.mainContext.insert(profile)
         OnboardingSettings(locale: american).apply(to: profile)
-        #expect(profile.unitSystem == nil)
+        #expect(profile.weightUnit == nil && profile.heightUnit == nil && profile.distanceUnit == nil)
         #expect(profile.plates.system == .imperial)
-        #expect(profile.barbellKg == profile.plates.barKg)
     }
 
     @Test func aNewProfileGetsTheChosenUnitsAndPlates() {
         var settings = OnboardingSettings(locale: american)
         settings.select(.metric, locale: american)
         settings.plates = PlateInventory(.home, system: .metric)
-        settings.barbellKg = 15
+        settings.barKg = 15
 
         let profile = Profile()
         container.mainContext.insert(profile)
         settings.apply(to: profile)
-        #expect(profile.unitSystem == .metric)
+        #expect(profile.weightUnit == .metric && profile.heightUnit == .metric && profile.distanceUnit == .metric)
         #expect(profile.plates == settings.plates)
-        #expect(profile.barbellKg == 15)
+        #expect(profile.plates.barKg == 15)
     }
 
     @Test func barbellWeightEditsTheChosenBar() {
         var settings = OnboardingSettings(locale: german)
-        #expect(settings.barbellKg == 20)
-        settings.barbellKg = 15
+        #expect(settings.barKg == 20)
+        settings.barKg = 15
         #expect(settings.plates.bar(.standard).kg == 15)
         #expect(settings.plates.preset == nil)
     }

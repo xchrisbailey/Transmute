@@ -29,7 +29,7 @@ struct ProgressionModelTests {
         day.exercises = [squat]
         plan.days = [day]
         profile.equipmentRaw = ["barbell", "rack"]
-        profile.unitSystem = .metric
+        profile.weightUnit = .metric
         // Kilogram plates whatever the test machine's locale, so loads round in kilograms.
         profile.plates = PlateInventory(.commercialGym, system: .metric)
         context.insert(profile)
@@ -116,7 +116,7 @@ struct ProgressionModelTests {
     }
 
     @Test func imperialProfilesRoundToPounds() throws {
-        profile.unitSystem = .imperial
+        profile.weightUnit = .imperial
         profile.plates = PlateInventory(.commercialGym, system: .imperial)
         log(daysAgo: 3, kg: Lift.pounds(225), reps: 5)
         try context.save()

@@ -25,7 +25,7 @@ struct ModelTests {
         #expect(profile.sports == ["tennis"])
         #expect(profile.goalTags.contains(.agility))
         #expect(profile.schedule.commitments.map(\.label) == ["Practice", "Practice", "Match"])
-        #expect(profile.unitSystem == .imperial)
+        #expect(Units(profile, locale: Locale(identifier: "de_DE")).weight == .imperial)
         #expect(Units.feetAndInches(cm: try #require(profile.heightCm)) == (5, 9))
         #expect(profile.bodyweights?.count == 4)
         #expect(abs(try #require(profile.latestBodyweightKg) - 78.8) < 1e-9)
@@ -135,6 +135,6 @@ extension CloudKitCompatibilityTests {
         #expect(name.defaultValue as? String == "")
         let brewedBy = try #require(plan.attributes.first { $0.name == "brewedBy" })
         #expect(brewedBy.isOptional)
-        #expect(TransmuteStore.schema.entities.count == SchemaV1.models.count)
+        #expect(TransmuteStore.schema.entities.count == SchemaV2.models.count)
     }
 }

@@ -17,25 +17,22 @@ struct UnitSettingsTests {
         #expect(settings == UnitSettings(weight: .imperial, height: nil, distance: nil))
     }
 
-    @Test func anOverallSystemCountsAsAChoiceOnlyWhenItDiffers() {
+    @Test func weightMatchingTheDeviceShowsTheDevicesUnitAndTheOthersStayMatching() {
         let profile = Profile()
-        profile.unitSystem = .imperial
-        #expect(UnitSettings(profile, locale: american).height == nil)
+        #expect(UnitSettings(profile, locale: france) == UnitSettings(weight: .metric, height: nil, distance: nil))
+        profile.heightUnit = .imperial
+        profile.weightUnit = .imperial
         #expect(
-            UnitSettings(profile, locale: france)
-                == UnitSettings(weight: .imperial, height: .imperial, distance: .imperial))
-        profile.heightUnit = .metric
-        #expect(UnitSettings(profile, locale: american).height == .metric)
+            UnitSettings(profile, locale: france) == UnitSettings(weight: .imperial, height: .imperial, distance: nil))
     }
 
-    @Test func applyingWritesEachUnitAndClearsTheOverallSystem() {
+    @Test func applyingWritesEachUnit() {
         let profile = Profile()
-        profile.unitSystem = .imperial
+        profile.heightUnit = .imperial
         var settings = UnitSettings(profile, locale: france)
         settings.weight = .metric
         settings.distance = nil
         settings.apply(to: profile)
-        #expect(profile.unitSystem == nil)
         let units = Units(profile, locale: france)
         #expect(units.weight == .metric)
         #expect(units.height == .imperial)

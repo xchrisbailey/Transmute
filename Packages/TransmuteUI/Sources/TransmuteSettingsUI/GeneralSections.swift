@@ -80,7 +80,7 @@ struct EquipmentLinksSection: View {
         Binding {
             profile.plates
         } set: { plates in
-            profile.setPlates(plates)
+            profile.plates = plates
             try? context.save()
         }
     }

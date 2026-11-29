@@ -60,7 +60,7 @@ struct BrewSessionTests {
     }
 
     @Test func targetsReadAsOneLine() {
-        let units = Units(system: .metric)
+        let units = Units(all: .metric)
         let lift = BrewedSet(reps: 5, loadKg: 100, rpe: 8, restSeconds: 180)
         let all = EffortDisplay.everything
         #expect(SetTargets([lift, lift, lift]).summary(units: units, showing: all) == "3 × 5 · 100 kg · RPE 8")
@@ -71,7 +71,7 @@ struct BrewSessionTests {
     }
 
     @Test func effortTermsShowOnlyWhenAskedFor() {
-        let units = Units(system: .metric)
+        let units = Units(all: .metric)
         let lift = BrewedSet(reps: 5, loadKg: 100, percentOneRepMax: 0.75, rpe: 8, restSeconds: 180)
         let targets = SetTargets([lift, lift, lift])
         #expect(targets.summary(units: units, showing: .everything) == "3 × 5 · 100 kg · 75% 1RM · RPE 8")

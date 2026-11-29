@@ -4,9 +4,8 @@ import TransmuteCore
 /// The three unit choices as Settings shows them: weight is always kilograms or pounds,
 /// while height and distance can each match the device (`nil`).
 ///
-/// The profile also has an overall system, set in onboarding, which a unit without its own
-/// choice follows. Settings writes each unit out and clears the overall one, so "match the
-/// device" means the device's region and nothing else.
+/// A profile stores a choice for each unit, `nil` for matching the device. Weight is shown as
+/// a choice of kilograms or pounds, so a weight that matches the device shows the device's.
 struct UnitSettings: Equatable {
     var weight: UnitSystem
     var height: UnitSystem?
@@ -18,18 +17,13 @@ struct UnitSettings: Equatable {
         self.distance = distance
     }
 
-    /// What a profile shows today. An overall system that differs from the device's counts as
-    /// a choice for every unit that follows it; one that agrees counts as matching the device.
     init(_ profile: Profile, locale: Locale = .current) {
-        let device = UnitSystem.preferred(for: locale)
-        let inherited = profile.unitSystem.flatMap { $0 == device ? nil : $0 }
-        weight = profile.weightUnit ?? profile.unitSystem ?? device
-        height = profile.heightUnit ?? inherited
-        distance = profile.distanceUnit ?? inherited
+        weight = profile.weightUnit ?? .preferred(for: locale)
+        height = profile.heightUnit
+        distance = profile.distanceUnit
     }
 
     func apply(to profile: Profile) {
-        profile.unitSystem = nil
         profile.weightUnit = weight
         profile.heightUnit = height
         profile.distanceUnit = distance

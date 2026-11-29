@@ -10,8 +10,8 @@ struct BodyweightLogTests {
     let container: ModelContainer
     var context: ModelContext { container.mainContext }
     let now = Date(timeIntervalSince1970: 1_790_000_000)
-    let metric = Units(system: .metric, locale: Locale(identifier: "en_GB"))
-    let imperial = Units(system: .imperial, locale: Locale(identifier: "en_US"))
+    let metric = Units(all: .metric, locale: Locale(identifier: "en_GB"))
+    let imperial = Units(all: .imperial, locale: Locale(identifier: "en_US"))
 
     init() throws {
         container = try TransmuteStore.makeTestContainer()

@@ -4,17 +4,23 @@ import Testing
 @testable import TransmuteCore
 
 struct UnitsTests {
-    let metric = Units(system: .metric, locale: Locale(identifier: "en_GB"))
-    let imperial = Units(system: .imperial, locale: Locale(identifier: "en_US"))
+    let metric = Units(all: .metric, locale: Locale(identifier: "en_GB"))
+    let imperial = Units(all: .imperial, locale: Locale(identifier: "en_US"))
 
     @Test func localePicksTheSystem() {
         #expect(UnitSystem.preferred(for: Locale(identifier: "en_US")) == .imperial)
         #expect(UnitSystem.preferred(for: Locale(identifier: "de_DE")) == .metric)
-        #expect(Units(locale: Locale(identifier: "en_US")).system == .imperial)
+        let american = Units(locale: Locale(identifier: "en_US"))
+        #expect(american.weight == .imperial && american.height == .imperial && american.distance == .imperial)
     }
 
-    @Test func profileOverridesLocale() {
-        #expect(Units(system: .metric, locale: Locale(identifier: "en_US")).system == .metric)
+    @Test func eachUnitOverridesTheLocaleOnItsOwn() {
+        let units = Units(weight: .metric, distance: .metric, locale: Locale(identifier: "en_US"))
+        #expect(units.weight == .metric)
+        #expect(units.height == .imperial)
+        #expect(units.distance == .metric)
+        let all = Units(all: .metric, locale: Locale(identifier: "en_US"))
+        #expect(all.weight == .metric && all.height == .metric && all.distance == .metric)
     }
 
     @Test func weightRoundTrips() {
@@ -36,7 +42,7 @@ struct UnitsTests {
         #expect(metric.formatIncrement(2) == "2 kg")
         #expect(imperial.formatIncrement(2.5) == "2.5 lb")
         #expect(imperial.formatIncrement(0.126) == "0.13 lb")
-        #expect(Units(system: .metric, locale: Locale(identifier: "de_DE")).formatIncrement(1.25) == "1,25 kg")
+        #expect(Units(all: .metric, locale: Locale(identifier: "de_DE")).formatIncrement(1.25) == "1,25 kg")
     }
 
     @Test func heightConversions() {

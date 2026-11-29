@@ -18,7 +18,7 @@ struct ProgressionCopyTests {
 
     func sentence(_ reason: ProgressionReason, _ system: UnitSystem = .metric) -> String {
         let resource = ProgressionCopy.sentence(
-            for: reason, exercise: "Back Squat", units: Units(system: system, locale: Self.locale), now: Self.now,
+            for: reason, exercise: "Back Squat", units: Units(all: system, locale: Self.locale), now: Self.now,
             calendar: Self.calendar)
         return String(localized: resource)
     }
@@ -82,7 +82,7 @@ struct ProgressionCopyTests {
     @Test(arguments: ProgressionReason.Kind.allCases)
     func everyKindNamesTheExerciseAndIsInTheCatalog(_ kind: ProgressionReason.Kind) throws {
         let resource = ProgressionCopy.sentence(
-            for: reason(kind), exercise: "Back Squat", units: Units(system: .metric, locale: Self.locale))
+            for: reason(kind), exercise: "Back Squat", units: Units(all: .metric, locale: Self.locale))
         #expect(String(localized: resource).contains("Back Squat"))
         let entry = try #require(BrandAssetsTests.catalog[resource.key] as? [String: Any], "\(resource.key)")
         #expect((entry["comment"] as? String)?.hasPrefix("plain.") == true)

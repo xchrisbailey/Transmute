@@ -56,7 +56,7 @@
             Binding {
                 profile.plates
             } set: {
-                profile.setPlates($0)
+                profile.plates = $0
                 try? context.save()
             }
         }

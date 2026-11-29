@@ -43,7 +43,7 @@ struct LogBodyweightIntent: AppIntent {
             return .result(dialog: IntentDialog(ShortcutCopy.weightFailed))
         }
         let inHealth = await saveToHealth(entry, in: context)
-        let spoken = BodyweightLog.spoken(kg: entry.kg, units: Units(system: entry.profile?.unitSystem))
+        let spoken = BodyweightLog.spoken(kg: entry.kg, units: Units(entry.profile))
         return .result(dialog: IntentDialog(ShortcutCopy.logged(spoken, inHealth: inHealth)))
     }
 
