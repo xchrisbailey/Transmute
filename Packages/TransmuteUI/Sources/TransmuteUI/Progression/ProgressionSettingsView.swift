@@ -53,7 +53,7 @@
         private func incrementPicker(_ region: BodyRegion, label: LocalizedStringResource) -> some View {
             Picker(selection: increment(region)) {
                 ForEach(ProgressionSettings.incrementChoices(for: system), id: \.self) { value in
-                    Text(verbatim: Units(system: system).formatIncrement(value))
+                    Text(verbatim: Units(all: system).formatIncrement(value))
                         .brandNumberFont(size: 17)
                         .tag(value)
                 }

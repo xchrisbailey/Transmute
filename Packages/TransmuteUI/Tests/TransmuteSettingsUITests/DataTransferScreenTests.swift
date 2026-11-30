@@ -202,7 +202,7 @@ struct DataTransferScreenTests {
 
         // An in-memory store doesn't sync, so iCloud is never asked.
         #expect(outcome == .localOnly)
-        for model in SchemaV1.models {
+        for model in SchemaV2.models {
             #expect(try count(model, in: container.mainContext) == 0, "\(model)")
         }
         #expect(defaults.object(forKey: Appearance.defaultsKey) == nil)

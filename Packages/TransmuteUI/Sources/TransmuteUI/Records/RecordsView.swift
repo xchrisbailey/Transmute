@@ -137,7 +137,7 @@ private struct BestRow: View {
     let container = SampleData.previewFixture().container
     try? RecordBook(context: container.mainContext).recomputeAll()
     return NavigationStack {
-        RecordsView(since: .now.addingTimeInterval(-14 * 86_400), units: Units(system: .metric))
+        RecordsView(since: .now.addingTimeInterval(-14 * 86_400), units: Units(all: .metric))
     }
     .modelContainer(container)
 }

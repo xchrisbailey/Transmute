@@ -4,8 +4,8 @@ import Testing
 @testable import TransmuteCore
 
 struct SetDialTests {
-    let metric = Units(system: .metric, locale: Locale(identifier: "en_GB"))
-    let imperial = Units(system: .imperial, locale: Locale(identifier: "en_US"))
+    let metric = Units(all: .metric, locale: Locale(identifier: "en_GB"))
+    let imperial = Units(all: .imperial, locale: Locale(identifier: "en_US"))
 
     @Test func fieldsFollowHowTheExerciseIsMeasured() {
         func fields(_ tracking: TrackingType) -> [SetField] {

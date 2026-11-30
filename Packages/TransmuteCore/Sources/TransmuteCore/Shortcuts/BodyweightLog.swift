@@ -31,7 +31,7 @@ public enum BodyweightLog {
     /// "175 pounds".
     public static func spoken(kg: Double, units: Units) -> String {
         let value = (units.displayWeight(kg: kg) * 10).rounded() / 10
-        return Measurement(value: value, unit: units.system == .metric ? UnitMass.kilograms : .pounds).formatted(
+        return Measurement(value: value, unit: units.weight == .metric ? UnitMass.kilograms : .pounds).formatted(
             .measurement(
                 width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1))
             ).locale(units.locale))

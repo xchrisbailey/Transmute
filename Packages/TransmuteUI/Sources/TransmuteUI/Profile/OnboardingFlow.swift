@@ -113,7 +113,7 @@
 
         private var unitSystem: Binding<UnitSystem> {
             Binding {
-                units.system
+                units.weight
             } set: {
                 settings.select($0)
             }
@@ -122,9 +122,9 @@
         private var kit: EquipmentSection.Kit {
             .barWeight(
                 Binding {
-                    settings.barbellKg
+                    settings.barKg
                 } set: {
-                    settings.barbellKg = $0 ?? 20
+                    settings.barKg = $0 ?? 20
                 }, units)
         }
 

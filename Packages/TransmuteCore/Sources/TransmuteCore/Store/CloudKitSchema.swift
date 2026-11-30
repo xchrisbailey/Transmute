@@ -24,7 +24,7 @@
         /// The managed object model for every model in the current schema, which is what
         /// CloudKit's schema is derived from.
         static func cloudKitSchemaModel() throws -> NSManagedObjectModel {
-            guard let model = NSManagedObjectModel.makeManagedObjectModel(for: SchemaV1.models) else {
+            guard let model = NSManagedObjectModel.makeManagedObjectModel(for: SchemaV2.models) else {
                 throw CloudKitSchemaError.noModel
             }
             return model

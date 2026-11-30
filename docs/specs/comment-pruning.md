@@ -51,7 +51,7 @@ Each refactor ticket names the comment and the symbol. The comment goes in the s
 
 ### Out of scope until SchemaV2
 
-`Profile.barbellKg` duplicates `plates.barKg`, and the unit settings mix an overall system with per-unit overrides. Both fixes change the CloudKit schema, which is in Production. They wait for SchemaV2, a migration and a redeploy.
+`Profile.barbellKg` duplicates `plates.barKg`, and the unit settings mix an overall system with per-unit overrides. SchemaV2 (#87) removed the first and folded the second into the three units.
 
 ## Testing Decisions
 

@@ -9,7 +9,7 @@ struct PlateTests {
     let gymKg = PlateInventory(.commercialGym, system: .metric)
     let gymLb = PlateInventory(.commercialGym, system: .imperial)
     let homeKg = PlateInventory(.home, system: .metric)
-    let lb = Units(system: .imperial)
+    let lb = Units(all: .imperial)
 
     @Test func addingAPairStopsAtTheMostTheStepperOffers() {
         var kit = gymKg
@@ -276,7 +276,6 @@ struct PlateTests {
         let fresh = ModelContext(container)
         let stored = try #require(try fresh.fetch(FetchDescriptor<Profile>()).first)
         #expect(stored.plates == settings.plates)
-        #expect(stored.barbellKg == settings.plates.barKg)
-        #expect(stored.plates.display(kg: stored.barbellKg) == 25)
+        #expect(stored.plates.display(kg: stored.plates.barKg) == 25)
     }
 }

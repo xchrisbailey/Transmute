@@ -90,7 +90,7 @@
         }
 
         private var units: Units {
-            Units(system: inventory.system)
+            Units(all: inventory.system)
         }
 
         private func plateRow(_ plate: Binding<PlateInventory.Plate>) -> some View {

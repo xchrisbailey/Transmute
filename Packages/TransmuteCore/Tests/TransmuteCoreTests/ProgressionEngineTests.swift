@@ -51,7 +51,7 @@ enum Lift {
     }
 
     static func display(_ kg: Double?, _ system: UnitSystem) -> Double {
-        let value = Units(system: system).displayWeight(kg: kg ?? 0)
+        let value = Units(all: system).displayWeight(kg: kg ?? 0)
         return (value * 100).rounded() / 100
     }
 

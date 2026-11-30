@@ -14,7 +14,7 @@ public enum TransmuteStore {
         case inMemory
     }
 
-    public static let schema = Schema(versionedSchema: SchemaV1.self)
+    public static let schema = Schema(versionedSchema: SchemaV2.self)
 
     public static func makeContainer(_ kind: Kind = .persistent) throws -> ModelContainer {
         try ModelContainer(
@@ -36,8 +36,18 @@ public enum TransmuteStore {
 
     /// The one container an app's process uses: its windows and its App Intents read
     /// and write through this, so an intent's save shows up on screen and the synced store is
-    /// only opened once.
-    public static let shared = makeAppContainer()
+    /// only opened once. It also runs the unit fold the first time anything in the process asks
+    /// for the store. Reads don't depend on it, since `Profile.unitChoices` resolves the legacy
+    /// system itself; the fold moves that value into the synced units so SchemaV3 can drop it.
+    public static let shared: ModelContainer = {
+        let container = makeAppContainer()
+        do {
+            try foldUnitSystems(in: ModelContext(container))
+        } catch {
+            logger.error("Couldn't fold the unit system into the units: \(error)")
+        }
+        return container
+    }()
 
     private static let logger = Logger(subsystem: Transmute.bundlePrefix, category: "store")
 

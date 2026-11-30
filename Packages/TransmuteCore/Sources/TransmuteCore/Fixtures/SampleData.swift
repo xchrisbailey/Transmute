@@ -27,7 +27,9 @@ public enum SampleData {
             .barbell, .dumbbell, .kettlebell, .bench, .rack, .pullUpBar, .medicineBall, .box, .cones, .band, .bike,
         ]
         profile.limitations = "Right shoulder gets cranky with heavy overhead pressing."
-        profile.unitSystem = .imperial
+        profile.weightUnit = .imperial
+        profile.heightUnit = .imperial
+        profile.distanceUnit = .imperial
         return profile
     }
 

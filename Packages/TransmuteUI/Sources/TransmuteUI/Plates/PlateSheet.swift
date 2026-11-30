@@ -142,7 +142,7 @@
 
         /// Plate labels are in the kit's unit, which may not be the display unit.
         private func units(for loading: PlateLoading) -> Units {
-            Units(system: loading.system, locale: units.locale)
+            Units(all: loading.system, locale: units.locale)
         }
     }
 
@@ -199,7 +199,7 @@
         }
 
         private var description: LocalizedStringResource {
-            let units = Units(system: loading.system, locale: locale)
+            let units = Units(all: loading.system, locale: locale)
             let bar = units.formatWeight(kg: loading.bar.kg)
             guard !loading.isBarOnly else { return PlateCopy.describeBarOnly(bar) }
             var plates = loading.perSide.map { PlateText.weight($0, locale: locale) }
@@ -233,7 +233,7 @@
         @Previewable @State var kg = 101.0
         Text(verbatim: "Set").sheet(isPresented: .constant(true)) {
             PlateSheet(
-                targetKg: $kg, inventory: PlateInventory(.commercialGym, system: .metric), units: Units(system: .metric)
+                targetKg: $kg, inventory: PlateInventory(.commercialGym, system: .metric), units: Units(all: .metric)
             )
         }
     }

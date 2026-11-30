@@ -50,7 +50,7 @@ public struct GoldToast<Trigger: Equatable>: View {
 
 #Preview {
     GoldToast(
-        RecordMark(kind: .repMax, value: 115, reps: 5), exercise: "Squat", units: Units(system: .metric), trigger: 1
+        RecordMark(kind: .repMax, value: 115, reps: 5), exercise: "Squat", units: Units(all: .metric), trigger: 1
     )
     .padding()
 }
