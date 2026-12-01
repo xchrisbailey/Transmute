@@ -74,8 +74,8 @@ struct SetTableHeader: View {
             Image(systemName: "checkmark")
                 .frame(width: 44)
         }
-        .brandFont(.label)
-        .foregroundStyle(Color.brandText(\.subtext))
+        .bedrockType(.caption)
+        .foregroundStyle(Colors.textMuted)
         .accessibilityHidden(true)
     }
 }
@@ -100,7 +100,7 @@ struct SetRow: View {
     private var stacks: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s3) {
             figures
                 .contentShape(.rect)
                 .onTapGesture(perform: onTap)
@@ -115,8 +115,8 @@ struct SetRow: View {
 
             if !set.notes.isEmpty {
                 Text(verbatim: set.notes)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
             }
             if isEditing && !set.isCompleted {
                 SetEditor(
@@ -128,7 +128,7 @@ struct SetRow: View {
                         removeButton
                     }
                     .buttonStyle(.borderless)
-                    .brandFont(.label)
+                    .bedrockType(.callout)
                 } else {
                     HStack {
                         noteButton
@@ -136,16 +136,16 @@ struct SetRow: View {
                         removeButton
                     }
                     .buttonStyle(.borderless)
-                    .brandFont(.label)
+                    .bedrockType(.callout)
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.s1)
         .listRowBackground(background)
     }
 
     private var figures: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             if stacks {
                 stackedFigures
             } else {
@@ -161,13 +161,13 @@ struct SetRow: View {
     private var tabularFigures: some View {
         HStack {
             Text(verbatim: set.isWarmUp ? "W" : "\(number)")
-                .brandNumberFont(size: 17)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.title3.numeric)
+                .foregroundStyle(Colors.textMuted)
                 .frame(width: 44, alignment: .leading)
             ForEach(SetColumn.columns(for: tracking), id: \.self) { column in
                 Text(verbatim: column.value(of: set, units: units))
-                    .brandNumberFont(size: 20, relativeTo: .title3)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.title2.numeric)
+                    .foregroundStyle(Colors.text)
                     .frame(maxWidth: .infinity)
             }
             checkButton
@@ -175,22 +175,22 @@ struct SetRow: View {
     }
 
     private var stackedFigures: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             HStack {
                 Text(voiceControlName)
-                    .brandNumberFont(size: 17)
-                    .foregroundStyle(Color.brandText(\.subtext))
-                Spacer(minLength: 8)
+                    .bedrockType(.title3.numeric)
+                    .foregroundStyle(Colors.textMuted)
+                Spacer(minLength: Space.s2)
                 checkButton
             }
             ForEach(SetColumn.columns(for: tracking), id: \.self) { column in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(column.name)
-                        .brandFont(.label)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                     Text(verbatim: stackedValue(of: column))
-                        .brandNumberFont(size: 20, relativeTo: .title3)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title2.numeric)
+                        .foregroundStyle(Colors.text)
                 }
             }
         }
@@ -204,16 +204,16 @@ struct SetRow: View {
     }
 
     private var recordLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
             Image(systemName: "medal.fill")
-                .foregroundStyle(Color.brand(\.gold))
+                .foregroundStyle(Colors.reward)
             Text(
                 verbatim: set.recordMarks.map { String(localized: RecordFormat.label($0, units: units)) }
                     .joined(separator: " · ")
             )
-            .foregroundStyle(Color.brandText(\.gold))
+            .foregroundStyle(Colors.rewardText)
         }
-        .brandFont(.label)
+        .bedrockType(.caption)
     }
 
     private var noteButton: some View {
@@ -230,8 +230,10 @@ struct SetRow: View {
         Button(role: .destructive, action: onRemove) {
             Label {
                 Text(LogCopy.removeSet)
+                    .foregroundStyle(Colors.dangerText)
             } icon: {
                 Image(systemName: "minus.circle")
+                    .foregroundStyle(Colors.danger)
             }
         }
     }
@@ -239,8 +241,8 @@ struct SetRow: View {
     private var checkButton: some View {
         Button(action: onToggle) {
             Image(systemName: set.isCompleted ? "checkmark.circle.fill" : "circle")
-                .font(.title2)
-                .foregroundStyle(set.isCompleted ? Color.brandText(\.done) : Color.brandText(\.subtext))
+                .bedrockType(.title2)
+                .foregroundStyle(set.isCompleted ? Colors.success : Colors.textMuted)
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.borderless)
@@ -250,13 +252,13 @@ struct SetRow: View {
 
     @ViewBuilder private var background: some View {
         if set.isCompleted {
-            Color.brand(\.done).opacity(0.18)
+            Colors.successSubtle
         } else if isCurrent {
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Color.brand(\.now), lineWidth: 2)
-                .background(Color.brand(\.mantle))
+            RoundedRectangle(cornerRadius: Radius.md)
+                .strokeBorder(Colors.accent, lineWidth: 2)
+                .background(Colors.bgSurface)
         } else {
-            Color.brand(\.mantle)
+            Colors.bgSurface
         }
     }
 

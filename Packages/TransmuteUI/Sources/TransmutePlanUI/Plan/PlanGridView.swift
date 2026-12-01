@@ -15,8 +15,8 @@ public struct PlanGridView: View {
     @ScaledMetric(relativeTo: .body) private var columnWidth: CGFloat = 150
     @ScaledMetric(relativeTo: .body) private var gutterWidth: CGFloat = 96
 
-    static let spacing: CGFloat = 8
-    static let padding: CGFloat = 12
+    static let spacing = Space.s2
+    static let padding = Space.s3
     static let weekdayCount = 7
 
     /// Columns share the window when it's wide and keep a readable width when it isn't.
@@ -50,7 +50,7 @@ public struct PlanGridView: View {
                 .frame(height: proxy.size.height, alignment: .top)
             }
         }
-        .background(Color.brand(\.base))
+        .background(Colors.bg)
         .navigationTitle(Text(BrewCopy.activePlan))
         #if os(macOS)
             .navigationSubtitle(Text(verbatim: plan.name))
@@ -84,13 +84,13 @@ public struct PlanGridView: View {
             Color.clear.frame(width: gutterWidth, height: 1)
             ForEach(1...Self.weekdayCount, id: \.self) { weekday in
                 Text(verbatim: PlanGridCopy.weekdayName(weekday))
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                     .frame(width: column, alignment: .leading)
             }
         }
         .padding(.horizontal, Self.padding + Self.spacing)
-        .padding(.vertical, 8)
+        .padding(.vertical, Space.s2)
         .accessibilityHidden(true)
     }
 
@@ -153,27 +153,27 @@ struct PlanGridWeekRow: View {
         .padding(PlanGridView.spacing)
         .overlay {
             if isCurrent {
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(Color.brand(\.now), lineWidth: 2)
+                RoundedRectangle(cornerRadius: Radius.lg)
+                    .strokeBorder(Colors.accent, lineWidth: 2)
             }
         }
     }
 
     private var label: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(BrewCopy.week(week))
-                .brandFont(.exerciseTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
             if let phase = plan.phase(forWeek: week) {
                 Text(verbatim: phase.name)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 if phase.isDeload {
-                    Badge(text: BrewCopy.deload, tint: Color.brand(\.surface1))
+                    Badge(text: BrewCopy.deload, kind: .quiet)
                 }
             }
             if isCurrent {
-                Badge(text: PlanCopy.thisWeek, tint: Color.brand(\.now))
+                Badge(text: PlanCopy.thisWeek, kind: .now)
             }
         }
         .accessibilityElement(children: .combine)

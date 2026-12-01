@@ -53,26 +53,26 @@ struct ExerciseHeader<Actions: View>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 Text(verbatim: name)
-                    .brandFont(.exerciseTitle)
-                    .foregroundStyle(isSkipped ? Color.brandText(\.subtext) : Color.brand(\.ink))
+                    .bedrockType(.title3)
+                    .foregroundStyle(isSkipped ? Colors.textMuted : Colors.text)
                     .strikethrough(isSkipped)
                     .accessibilityAddTraits(.isHeader)
                 if let substitutedFor {
                     Text(LogCopy.substitutedFor(substitutedFor))
-                        .brandFont(.label)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.callout)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 if isSkipped {
                     Text(LogCopy.skipped)
-                        .brandFont(.label)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.callout)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 if !notes.isEmpty {
                     Text(verbatim: notes)
-                        .brandFont(.label)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.callout)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             Spacer()
@@ -97,7 +97,8 @@ struct NoteEditor: View {
     var body: some View {
         NavigationStack {
             TextEditor(text: $text)
-                .brandFont(.body)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
                 .padding()
                 .navigationTitle(Text(title))
                 .toolbar {

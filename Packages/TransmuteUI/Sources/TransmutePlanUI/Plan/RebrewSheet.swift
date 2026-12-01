@@ -35,12 +35,18 @@ public struct RebrewSheet: View {
                 Section {
                     Stepper(value: $fromWeek, in: 1...max(1, plan.weekCount)) {
                         Text(PlanCopy.rebrewFrom(fromWeek))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                     Toggle(isOn: $keepEdits) {
                         Text(PlanCopy.keepEdits)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                 } footer: {
                     Text(PlanCopy.rebrewNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 Section {
                     IntelligenceNotice(availability: status.availability)
@@ -48,7 +54,8 @@ public struct RebrewSheet: View {
                         HStack {
                             ProgressView()
                             Text(progress ?? PlanCopy.rebrewing(fromWeek))
-                                .foregroundStyle(Color.brandText(\.magic))
+                                .bedrockType(.body)
+                                .foregroundStyle(Colors.primaryText)
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.updatesFrequently)
@@ -57,15 +64,20 @@ public struct RebrewSheet: View {
                             start()
                         } label: {
                             Text(Copy.rebrew)
+                                .bedrockType(.body)
+                                .foregroundStyle(
+                                    status.availability.canGenerate
+                                        ? AnyShapeStyle(Colors.onPrimary) : AnyShapeStyle(.secondary)
+                                )
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(Color.brand(\.magic))
                         .disabled(!status.availability.canGenerate)
                     }
                     if let error {
                         Text(error.message)
-                            .foregroundStyle(Color.brandText(\.alert))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.dangerText)
                     }
                 }
             }

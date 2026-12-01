@@ -64,6 +64,7 @@ public struct SessionView: View {
                         } label: {
                             Label {
                                 Text(LogCopy.addExercise)
+                                    .bedrockType(.body)
                             } icon: {
                                 Image(systemName: "plus")
                             }
@@ -73,14 +74,15 @@ public struct SessionView: View {
                         } label: {
                             Label {
                                 Text(LogCopy.workoutNotes)
+                                    .bedrockType(.body)
                             } icon: {
                                 Image(systemName: "note.text")
                             }
                         }
                         if !workout.notes.isEmpty {
                             Text(verbatim: workout.notes)
-                                .brandFont(.body)
-                                .foregroundStyle(Color.brandText(\.subtext))
+                                .bedrockType(.body)
+                                .foregroundStyle(Colors.textMuted)
                         }
                     }
                 }
@@ -91,7 +93,7 @@ public struct SessionView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 SessionBar(
                     workout: workout, current: current, exerciseName: current.map(name(of:)),
                     offersRest: !preferences.autoStartRest, onLog: logCurrent,

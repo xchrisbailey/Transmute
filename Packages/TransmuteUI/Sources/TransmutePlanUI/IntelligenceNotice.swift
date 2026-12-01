@@ -12,18 +12,18 @@ public struct IntelligenceNotice: View {
 
     public var body: some View {
         if !availability.canGenerate {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.s3) {
                 Label {
                     Text(message)
-                        .brandFont(.body)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     if availability.resolvesOnItsOwn {
                         ProgressView()
                     } else {
                         Image(systemName: "sparkles")
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .foregroundStyle(Colors.textMuted)
                     }
                 }
                 if availability == .turnedOff, let settingsURL = Self.settingsURL {
@@ -31,13 +31,15 @@ public struct IntelligenceNotice: View {
                         openURL(settingsURL)
                     } label: {
                         Text(Copy.openSettings)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.primaryText)
                     }
                     .buttonStyle(.bordered)
                 }
             }
-            .padding()
+            .padding(Space.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.brand(\.mantle), in: .rect(cornerRadius: 16))
+            .cardSurface()
             .accessibilityElement(children: .contain)
         }
     }
@@ -88,10 +90,18 @@ extension IntelligenceError {
     }
 }
 
-#Preview("Turned off") {
-    IntelligenceNotice(availability: .turnedOff).padding()
+#Preview("Turned off, light") {
+    IntelligenceNotice(availability: .turnedOff)
+        .padding(Space.s4)
+        .background(Colors.bg)
+        .bedrockRoot()
+        .preferredColorScheme(.light)
 }
 
-#Preview("Downloading") {
-    IntelligenceNotice(availability: .modelNotReady).padding()
+#Preview("Downloading, dark") {
+    IntelligenceNotice(availability: .modelNotReady)
+        .padding(Space.s4)
+        .background(Colors.bg)
+        .bedrockRoot()
+        .preferredColorScheme(.dark)
 }

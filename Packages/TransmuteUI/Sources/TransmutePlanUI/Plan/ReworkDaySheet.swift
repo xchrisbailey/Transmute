@@ -32,6 +32,10 @@ public struct ReworkDaySheet: View {
         Units(profile)
     }
 
+    private var canRework: Bool {
+        !note.trimmingCharacters(in: .whitespaces).isEmpty && status.availability.canGenerate
+    }
+
     public var body: some View {
         NavigationStack {
             BrandForm {
@@ -40,12 +44,15 @@ public struct ReworkDaySheet: View {
                         Text(PlanCopy.reworkPrompt)
                     }
                     .lineLimit(2...4)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                     IntelligenceNotice(availability: status.availability)
                     if isWorking {
                         HStack {
                             ProgressView()
                             Text(PlanCopy.reworking)
-                                .foregroundStyle(Color.brandText(\.magic))
+                                .bedrockType(.body)
+                                .foregroundStyle(Colors.primaryText)
                         }
                         .accessibilityElement(children: .combine)
                     } else if result == nil {
@@ -53,15 +60,19 @@ public struct ReworkDaySheet: View {
                             Task { await rework() }
                         } label: {
                             Text(PlanCopy.reworkGo)
+                                .bedrockType(.body)
+                                .foregroundStyle(
+                                    canRework ? AnyShapeStyle(Colors.onPrimary) : AnyShapeStyle(.secondary)
+                                )
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(Color.brand(\.magic))
-                        .disabled(note.trimmingCharacters(in: .whitespaces).isEmpty || !status.availability.canGenerate)
+                        .disabled(!canRework)
                     }
                     if let error {
                         Text(error.message)
-                            .foregroundStyle(Color.brandText(\.alert))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.dangerText)
                     }
                 }
                 if let result {
@@ -72,14 +83,16 @@ public struct ReworkDaySheet: View {
                             dismiss()
                         } label: {
                             Text(PlanCopy.useThis)
+                                .bedrockType(.body)
+                                .foregroundStyle(Colors.onPrimary)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(Color.brand(\.magic))
                         Button {
                             self.result = nil
                         } label: {
                             Text(PlanCopy.keepOriginal)
+                                .bedrockType(.body)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                     }
@@ -110,13 +123,17 @@ public struct ReworkDaySheet: View {
                         name: name(exercise.exerciseID),
                         detail: SetTargets(exercise.sets).summary(units: units, showing: effort),
                         marker: kept ? PlanCopy.kept : PlanCopy.added, icon: kept ? "equal" : "plus",
-                        tint: kept ? Color.brandText(\.subtext) : Color.brandText(\.done))
+                        change: kept ? .kept : .added)
                 }
             } header: {
                 Text(PlanCopy.after)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             } footer: {
                 if !result.why.isEmpty {
                     Text(verbatim: result.why)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             let removed = before.filter { !after.contains($0) }
@@ -124,11 +141,12 @@ public struct ReworkDaySheet: View {
                 Section {
                     ForEach(removed, id: \.self) { id in
                         DiffRow(
-                            name: name(id), detail: nil, marker: PlanCopy.removed, icon: "minus",
-                            tint: Color.brandText(\.alert))
+                            name: name(id), detail: nil, marker: PlanCopy.removed, icon: "minus", change: .removed)
                     }
                 } header: {
                     Text(PlanCopy.before)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
         }
@@ -154,31 +172,52 @@ public struct ReworkDaySheet: View {
 }
 
 struct DiffRow: View {
+    enum Change {
+        case kept, added, removed
+    }
+
     let name: String
     let detail: String?
     let marker: LocalizedStringResource
     let icon: String
-    let tint: Color
+    let change: Change
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Image(systemName: icon)
-                .foregroundStyle(tint)
+                .foregroundStyle(iconColor)
                 .accessibilityHidden(true)
             VStack(alignment: .leading) {
                 Text(verbatim: name)
-                    .brandFont(.body)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                 if let detail {
                     Text(verbatim: detail)
-                        .brandNumberFont(size: 14)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.callout.numeric)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             Spacer()
             Text(marker)
-                .brandFont(.label)
-                .foregroundStyle(tint)
+                .bedrockType(.caption)
+                .foregroundStyle(markerColor)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var iconColor: Color {
+        switch change {
+        case .kept: Colors.textMuted
+        case .added: Colors.success
+        case .removed: Colors.danger
+        }
+    }
+
+    private var markerColor: Color {
+        switch change {
+        case .kept: Colors.textMuted
+        case .added: Colors.successText
+        case .removed: Colors.dangerText
+        }
     }
 }
