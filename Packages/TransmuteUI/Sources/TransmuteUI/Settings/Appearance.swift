@@ -1,17 +1,15 @@
 import SwiftUI
 
-/// How the app looks on this device: follow the system, or stay in one of the two
-/// palettes. Kept in `UserDefaults` rather than the profile, since a Mac on a bright desk and
-/// a phone in a dim gym can want different things. The watch is always true black.
+/// How the app looks on this device: follow the system, or stay light or dark. Kept in
+/// `UserDefaults` rather than the profile, since a Mac on a bright desk and a phone in a dim
+/// gym can want different things. The watch is always dark.
 ///
 ///     @AppStorage(Appearance.defaultsKey) private var appearance = Appearance.system
-public enum Appearance: String, CaseIterable, Identifiable, Sendable {
-    /// Mocha in dark mode, Latte in light mode.
+public enum Appearance: CaseIterable, Identifiable, Sendable {
+    /// Light or dark with the system.
     case system
-    /// The dark palette, always.
-    case mocha
-    /// The light palette, always.
-    case latte
+    case light
+    case dark
 
     public static let defaultsKey = "appearance"
 
@@ -21,22 +19,43 @@ public enum Appearance: String, CaseIterable, Identifiable, Sendable {
     public var colorScheme: ColorScheme? {
         switch self {
         case .system: nil
-        case .mocha: .dark
-        case .latte: .light
+        case .light: .light
+        case .dark: .dark
         }
     }
 
     public var name: LocalizedStringResource {
         switch self {
         case .system: SettingsCopy.appearanceSystem
-        case .mocha: SettingsCopy.appearanceMocha
-        case .latte: SettingsCopy.appearanceLatte
+        case .light: SettingsCopy.appearanceLight
+        case .dark: SettingsCopy.appearanceDark
         }
     }
 
     /// The choice stored on this device; `system` when nothing, or nothing known, is stored.
     public static func stored(in defaults: UserDefaults = .standard) -> Appearance {
         defaults.string(forKey: defaultsKey).flatMap(Appearance.init(rawValue:)) ?? .system
+    }
+}
+
+extension Appearance: RawRepresentable {
+    /// Also reads the palette names stored before Bedrock, Mocha (dark) and Latte (light), so a
+    /// saved choice survives the update. `@AppStorage` decodes through here.
+    public init?(rawValue: String) {
+        switch rawValue {
+        case "system": self = .system
+        case "light", "latte": self = .light
+        case "dark", "mocha": self = .dark
+        default: return nil
+        }
+    }
+
+    public var rawValue: String {
+        switch self {
+        case .system: "system"
+        case .light: "light"
+        case .dark: "dark"
+        }
     }
 }
 

@@ -6,11 +6,34 @@ import TransmuteCore
 @testable import TransmuteUI
 
 struct AppearanceTests {
-    @Test func eachChoiceForcesItsPalette() {
+    /// What a device may have stored, and what it reads as. `mocha` and `latte` were the
+    /// choices before Bedrock.
+    static let stored: [(String, Appearance?)] = [
+        ("system", .system), ("light", .light), ("dark", .dark), ("mocha", .dark), ("latte", .light),
+        ("neon", nil), ("", nil), ("Dark", nil),
+    ]
+
+    @Test func eachChoiceForcesItsColorScheme() {
         #expect(Appearance.system.colorScheme == nil)
-        #expect(Appearance.mocha.colorScheme == .dark)
-        #expect(Appearance.latte.colorScheme == .light)
-        #expect(Appearance.allCases.count == 3)
+        #expect(Appearance.dark.colorScheme == .dark)
+        #expect(Appearance.light.colorScheme == .light)
+        #expect(Appearance.allCases == [.system, .light, .dark])
+    }
+
+    @Test(arguments: stored)
+    func aStoredChoiceDecodes(_ raw: String, as expected: Appearance?) {
+        #expect(Appearance(rawValue: raw) == expected)
+    }
+
+    /// The path the app reads: `@AppStorage` decodes through `init(rawValue:)`.
+    @Test(arguments: stored)
+    func aStoredChoiceReadsThroughAppStorage(_ raw: String, as expected: Appearance?) throws {
+        let suite = "appearance-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(raw, forKey: Appearance.defaultsKey)
+        let storage = AppStorage(wrappedValue: Appearance.system, Appearance.defaultsKey, store: defaults)
+        #expect(storage.wrappedValue == expected ?? .system)
     }
 
     @Test func theChoiceIsReadFromDefaults() throws {
@@ -18,10 +41,19 @@ struct AppearanceTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         #expect(Appearance.stored(in: defaults) == .system)
-        defaults.set(Appearance.latte.rawValue, forKey: Appearance.defaultsKey)
-        #expect(Appearance.stored(in: defaults) == .latte)
+        defaults.set("latte", forKey: Appearance.defaultsKey)
+        #expect(Appearance.stored(in: defaults) == .light)
         defaults.set("neon", forKey: Appearance.defaultsKey)
         #expect(Appearance.stored(in: defaults) == .system)
+    }
+
+    @Test func namesAreSystemLightAndDark() {
+        func english(_ key: String) -> String? {
+            let entry = BrandAssetsTests.catalog[key] as? [String: Any]
+            let english = (entry?["localizations"] as? [String: Any])?["en"] as? [String: Any]
+            return (english?["stringUnit"] as? [String: Any])?["value"] as? String
+        }
+        #expect(Appearance.allCases.map { english($0.name.key) } == ["System", "Light", "Dark"])
     }
 
     @Test(arguments: Appearance.allCases)

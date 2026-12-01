@@ -194,7 +194,7 @@ struct DataTransferScreenTests {
         let suite = "settings-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(Appearance.latte.rawValue, forKey: Appearance.defaultsKey)
+        defaults.set(Appearance.light.rawValue, forKey: Appearance.defaultsKey)
         let container = try SampleData.previewContainer()
 
         let outcome = try await DataEraser.eraseEverything(
