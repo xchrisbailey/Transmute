@@ -26,21 +26,31 @@ struct IntelligenceSection: View {
                     openURL(settingsURL)
                 } label: {
                     Text(SettingsStatusCopy.aiOpenSettings)
+                        .bedrockType(.body)
                 }
             }
         } header: {
             Text(SettingsScreenCopy.paneIntelligence)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         } footer: {
             Text(SettingsStatusCopy.aiAlwaysOn)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
         .task { await status.watch() }
         Section {
             Toggle(isOn: allowsCloud) {
                 Text(SettingsStatusCopy.allowCloud)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
-            .tint(Color.brand(\.magic))
         } footer: {
             Text(route == .allowPrivateCloudCompute ? SettingsStatusCopy.cloudOn : SettingsStatusCopy.cloudOff)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 
@@ -54,7 +64,8 @@ struct IntelligenceSection: View {
 }
 
 #Preview {
-    Form {
+    BrandForm {
         IntelligenceSection(service: PreviewIntelligenceService())
     }
+    .bedrockRoot()
 }

@@ -9,6 +9,8 @@
             Section {
                 Stepper(value: $draft.schedule.daysPerWeek, in: ProfileDraft.daysRange) {
                     Text(ProfileCopy.daysPerWeek(draft.schedule.daysPerWeek))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 .onChange(of: draft.schedule.daysPerWeek) { _, days in
                     draft.schedule.preferredWeekdays = ProfileDraft.suggestedWeekdays(
@@ -16,7 +18,8 @@
                 }
                 VStack(alignment: .leading) {
                     Text(ProfileCopy.whichDays)
-                        .brandFont(.label)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.text)
                     ChipFlow(items: Array(1...7)) { weekday in
                         Chip(
                             label: LocalizedStringResource(stringLiteral: WeekdayNames.short(weekday)),
@@ -26,15 +29,19 @@
                     }
                     if draft.scheduleIssues.contains(.weekdaysDontMatchDays) {
                         Text(ProfileCopy.pickDays(draft.schedule.daysPerWeek))
-                            .brandFont(.label)
-                            .foregroundStyle(Color.brandText(\.alert))
+                            .bedrockType(.caption)
+                            .foregroundStyle(Colors.dangerText)
                     }
                 }
                 Stepper(value: $draft.schedule.sessionMinutes, in: ProfileDraft.sessionRange, step: 15) {
                     Text(ProfileCopy.sessionLength(draft.schedule.sessionMinutes))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Stepper(value: $draft.schedule.weeks, in: ProfileDraft.weeksRange) {
                     Text(ProfileCopy.planLength(draft.schedule.weeks))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             }
             if !draft.sport.isEmpty {
@@ -53,14 +60,19 @@
                     } label: {
                         Label {
                             Text(ProfileCopy.addCommitment)
+                                .bedrockType(.body)
                         } icon: {
                             Image(systemName: "plus")
                         }
                     }
                 } header: {
                     Text(ProfileCopy.commitments)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 } footer: {
                     Text(ProfileCopy.commitmentsNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
         }
@@ -83,13 +95,18 @@
             VStack(alignment: .leading) {
                 TextField(text: $commitment.label) {
                     Text(ProfileCopy.commitmentLabel)
+                        .foregroundStyle(Colors.textSubtle)
                 }
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
                 Picker(selection: $commitment.weekday) {
                     ForEach(1...7, id: \.self) { weekday in
                         Text(verbatim: WeekdayNames.full(weekday)).tag(weekday)
                     }
                 } label: {
                     Text(ProfileCopy.day)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Picker(selection: $commitment.intensity) {
                     ForEach(Commitment.Intensity.allCases, id: \.self) { intensity in
@@ -97,6 +114,8 @@
                     }
                 } label: {
                     Text(ProfileCopy.intensity)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 .pickerStyle(.segmented)
             }
@@ -112,7 +131,10 @@
             Section {
                 Picker(selection: preset) {
                     ForEach(EquipmentPreset.allCases, id: \.self) { preset in
-                        Text(preset.label).tag(EquipmentPreset?.some(preset))
+                        Text(preset.label)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
+                            .tag(EquipmentPreset?.some(preset))
                     }
                 } label: {
                     EmptyView()
@@ -123,10 +145,14 @@
                     ForEach(Equipment.allCases.filter { $0 != .bodyweight }, id: \.self) { item in
                         Toggle(isOn: has(item)) {
                             Text(item.label)
+                                .bedrockType(.body)
+                                .foregroundStyle(Colors.text)
                         }
                     }
                 } label: {
                     Text(ProfileCopy.everything)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             }
             switch kit {
@@ -136,9 +162,13 @@
                         PlateSetupView(inventory: plates)
                     } label: {
                         Text(PlateCopy.setup)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                 } footer: {
                     Text(PlateCopy.setupNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             case .barWeight(let kg, let units):
                 if draft.equipment.contains(.barbell) {
@@ -179,19 +209,25 @@
             Section {
                 TextField(text: $draft.limitations, axis: .vertical) {
                     Text(ProfileCopy.limitationsPrompt)
+                        .foregroundStyle(Colors.textSubtle)
                 }
                 .lineLimit(2...5)
-                .brandFont(.body)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             } footer: {
                 Text(ProfileCopy.limitationsNote)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             Section {
                 ChipFlow(items: BodyArea.allCases) { area in
                     Chip(label: area.label, isOn: binding(for: area))
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, Space.s1)
             } header: {
                 Text(ProfileCopy.areas)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
 

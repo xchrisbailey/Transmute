@@ -27,21 +27,20 @@ public struct GoldToast<Trigger: Equatable>: View {
     }
 
     public var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.s3) {
             Image(systemName: "medal.fill")
-                .font(.title3)
-                .foregroundStyle(Color.brand(\.gold))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.onReward)
                 .accessibilityHidden(true)
             Text(message)
-                .brandFont(.body)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.onReward)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
         .frame(minHeight: 44)
-        .background(Color.brand(\.mantle), in: .capsule)
-        .overlay(Capsule().strokeBorder(Color.brand(\.gold), lineWidth: 1.5))
+        .background(Colors.reward, in: .capsule)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(message))
         .sensoryFeedback(.success, trigger: trigger)
@@ -52,5 +51,6 @@ public struct GoldToast<Trigger: Equatable>: View {
     GoldToast(
         RecordMark(kind: .repMax, value: 115, reps: 5), exercise: "Squat", units: Units(all: .metric), trigger: 1
     )
-    .padding()
+    .padding(Space.s4)
+    .bedrockRoot()
 }

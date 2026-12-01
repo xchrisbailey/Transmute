@@ -14,6 +14,8 @@ struct UnitsSection: View {
                 Text(SettingsScreenCopy.pounds).tag(UnitSystem.imperial)
             } label: {
                 Text(SettingsScreenCopy.weight)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             .settingsPickerStyle()
             Picker(selection: unit(\.height)) {
@@ -22,6 +24,8 @@ struct UnitsSection: View {
                 Text(SettingsScreenCopy.feetAndInches).tag(UnitSystem?.some(.imperial))
             } label: {
                 Text(SettingsScreenCopy.height)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             .settingsPickerStyle()
             Picker(selection: unit(\.distance)) {
@@ -30,12 +34,18 @@ struct UnitsSection: View {
                 Text(SettingsScreenCopy.miles).tag(UnitSystem?.some(.imperial))
             } label: {
                 Text(SettingsScreenCopy.distance)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             .settingsPickerStyle()
         } header: {
             Text(SettingsScreenCopy.units)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         } footer: {
             Text(SettingsScreenCopy.unitsNote)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 
@@ -63,16 +73,24 @@ struct EquipmentLinksSection: View {
                 PlateSetupView(inventory: plates)
             } label: {
                 Text(PlateCopy.setup)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             NavigationLink {
                 ProgressionSettingsView(profile: profile)
             } label: {
                 Text(ProgressionCopy.title)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         } header: {
             Text(SettingsScreenCopy.equipment)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         } footer: {
             Text(SettingsScreenCopy.equipmentNote)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 
@@ -97,12 +115,18 @@ struct AppearanceSection: View {
                 }
             } label: {
                 Text(SettingsScreenCopy.appearance)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             .settingsPickerStyle()
         } header: {
             Text(SettingsScreenCopy.appearance)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         } footer: {
             Text(SettingsScreenCopy.appearanceNote)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 }
@@ -110,11 +134,12 @@ struct AppearanceSection: View {
 #Preview {
     let fixture = SampleData.previewFixture()
     return NavigationStack {
-        Form {
+        BrandForm {
             UnitsSection(profile: fixture.profile)
             EquipmentLinksSection(profile: fixture.profile)
             AppearanceSection()
         }
     }
     .modelContainer(fixture.container)
+    .bedrockRoot()
 }
