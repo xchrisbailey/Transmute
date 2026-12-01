@@ -21,15 +21,15 @@ struct WeekPills: View {
     var height: CGFloat = 5
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Space.s1) {
             ForEach(0..<max(week.planned, 0), id: \.self) { index in
                 if index < week.done {
                     Capsule()
-                        .fill(Color.brand(\.done))
+                        .fill(Colors.success)
                         .widgetAccentable()
                 } else {
                     Capsule()
-                        .strokeBorder(Color.brand(\.overlay1), lineWidth: 1)
+                        .strokeBorder(Colors.borderStrong, lineWidth: 1)
                 }
             }
         }
@@ -39,29 +39,31 @@ struct WeekPills: View {
 }
 
 struct StreakLabel: View {
+    @Environment(\.bedrockFontSet) private var fontSet
+    @Environment(\.legibilityWeight) private var legibilityWeight
     let weeks: Int
     var isShort = false
-    var size: CGFloat = 13
+    var style: TypeStyle = .caption
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Space.s1) {
             Image(systemName: "flame.fill")
-                .font(.system(size: size - 1))
-                .foregroundStyle(Color.brand(\.now))
+                .foregroundStyle(Colors.accent)
                 .widgetAccentable()
             Text(text)
-                .font(.system(size: size))
                 .monospacedDigit()
         }
+        .bedrockType(style)
         .lineLimit(1)
     }
 
-    /// The words as the catalog orders them, with the number picked out for the brand font.
+    /// The words as the catalog orders them, with the number picked out in the style's figures.
+    /// A run of an attributed string can't take a view modifier, so it takes the font itself.
     private var text: AttributedString {
         let words = String(localized: isShort ? GlanceCopy.streakShort(weeks: weeks) : GlanceCopy.streak(weeks: weeks))
         var text = AttributedString(words)
         if let figure = text.range(of: weeks.formatted()) {
-            text[figure].font = .brandNumber(size: size, relativeTo: .caption)
+            text[figure].font = Font.bedrock(style.numeric, fontSet: fontSet, bold: legibilityWeight == .bold)
         }
         return text
     }
