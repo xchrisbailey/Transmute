@@ -8,7 +8,7 @@ Settings holds General (units, equipment and plate setup, appearance), Workout (
 - `settings-units` weight, height and distance units.
 - `plates-setup` bar and plate inventory (General, Equipment, Plate setup).
 - `plates-sheet` loaded bar and nearest loadable weights for a set's target.
-- `settings-appearance` Mocha, Latte or system.
+- `settings-appearance` System, Light or Dark.
 
 ## How to get to it (user POV)
 
@@ -22,7 +22,7 @@ Preconditions:
 
 - Seeded store.
 
-- **Appearance (not the Settings screen).** `$S launch -seedSample -appearance mocha` then `$S shot 01-mocha`, and `-appearance latte` for light. This checks the theme on the screen you reach, not the Settings control.
+- **Appearance (not the Settings screen).** `$S launch -seedSample -appearance dark` then `$S shot 01-dark`, and `-appearance light` for light. This checks the theme on the screen you reach, not the Settings control.
 - **Settings and Plate setup.** No launch argument or deep link reaches them. Nothing here can drive it: reported as unverified.
 - **Plate maths without UI.** `swift test` in `Packages/TransmuteCore` with `--filter PlateTests` runs the plate solver and `PlateStorageTests` the stored inventory. That proves the numbers, not the screen.
 

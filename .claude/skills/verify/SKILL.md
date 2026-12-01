@@ -40,7 +40,7 @@ Launch arguments are read by `DebugLaunch` (`Packages/TransmuteCore/Sources/Tran
 | `-openLink <url>` | After launch, opens a `transmute://` link through `DeepLinkRouter`, the path Spotlight and App Intents use. Valid: `transmute://today`, `today/begin` (starts today's session, or goes back into the running one), `log`, `log/<workout-uuid>`, `plan`. Unknown URLs do nothing. |
 | `-initCloudKitSchema` | Do not use for verification. It writes to CloudKit Development. |
 
-The app also reads plain defaults from the command line, which is how you pick a tab or theme without tapping: `-rootTab today|log|progress|plan` (iPhone tab, remembered between launches) and `-appearance system|mocha|latte` (mocha is dark). Defaults persist in the simulator, so pass them every time or they carry over.
+The app also reads plain defaults from the command line, which is how you pick a tab or theme without tapping: `-rootTab today|log|progress|plan` (iPhone tab, remembered between launches) and `-appearance system|light|dark`. Defaults persist in the simulator, so pass them every time or they carry over.
 
 The store is per simulator, so `-seedSample` runs once per `start`; later launches keep what the previous run left (a session you started stays running).
 
