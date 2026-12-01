@@ -1,9 +1,9 @@
 #!/usr/bin/env swift
-// Renders the brand assets from the SVG masters in Brand/:
-//   - Brand/wordmark-{mocha,latte}.svg, outlined from Geist ExtraBold
-//   - Brand/icon-{mocha,latte}.png previews
+// Renders Brand/wordmark-{mocha,latte,bedrock-light,bedrock-dark}.svg, outlined from Geist ExtraBold,
+// and the product page's social card and icons in site/assets.
 //
-// The app icon itself is Apps/Shared/AppIcon.icon, an Icon Composer document.
+// The app icon is Apps/Shared/AppIcon.icon, an Icon Composer document; its master is
+// Brand/icon/crucible.png. The page's icons are scaled from Brand/icon/preview-light.png.
 // Usage: swift scripts/render-brand.swift   (from the repo root)
 
 import AppKit
@@ -13,8 +13,8 @@ let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let brand = root.appending(path: "Brand")
 
 struct Theme {
-    let name: String
-    let base, ink, mauve, peach, pink, lavender: NSColor
+    let name, title: String
+    let letters, fill, ring, dot, underscore: NSColor
 }
 
 func hex(_ value: UInt32) -> NSColor {
@@ -26,70 +26,30 @@ func hex(_ value: UInt32) -> NSColor {
     )
 }
 
+// Bedrock colours come from the site's copy of the pinned Bedrock design.css, so the
+// wordmarks and the social card can't drift from the tokens the page uses.
+let bedrockCSS = try! String(contentsOf: root.appending(path: "site/assets/bedrock/design.css"), encoding: .utf8)
+func bedrock(_ token: String) -> NSColor {
+    let key = "--bedrock-\(token): #"
+    guard let range = bedrockCSS.range(of: key) else { fatalError("No \(token) in design.css") }
+    let digits = bedrockCSS[range.upperBound...].prefix(6)
+    guard digits.count == 6, let value = UInt32(digits, radix: 16) else { fatalError("\(token) isn't a hex colour") }
+    return hex(value)
+}
+
 let mocha = Theme(
-    name: "mocha", base: hex(0x1E1E2E), ink: hex(0xCDD6F4), mauve: hex(0xCBA6F7),
-    peach: hex(0xFAB387), pink: hex(0xF5C2E7), lavender: hex(0xB4BEFE))
+    name: "mocha", title: "Mocha", letters: hex(0xCDD6F4), fill: hex(0xCBA6F7),
+    ring: hex(0xF5C2E7), dot: hex(0xB4BEFE), underscore: hex(0xFAB387))
 let latte = Theme(
-    name: "latte", base: hex(0xEFF1F5), ink: hex(0x4C4F69), mauve: hex(0x8839EF),
-    peach: hex(0xFE640B), pink: hex(0xEA76CB), lavender: hex(0x7287FD))
-
-func bitmap(_ size: Int, draw: (CGContext) -> Void) -> NSBitmapImageRep {
-    let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8,
-        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-        bytesPerRow: 0, bitsPerPixel: 0)!
-    let context = NSGraphicsContext(bitmapImageRep: rep)!
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = context
-    draw(context.cgContext)
-    NSGraphicsContext.restoreGraphicsState()
-    return rep
-}
-
-func write(_ rep: NSBitmapImageRep, to url: URL) {
-    try! rep.representation(using: .png, properties: [:])!.write(to: url)
-}
-
-func mark(_ theme: Theme) -> NSImage {
-    NSImage(contentsOf: brand.appending(path: "mark-\(theme.name).svg"))!
-}
-
-func drawIcon(_ ctx: CGContext, size: CGFloat, theme: Theme, markScale: CGFloat, glow: Bool = true) {
-    ctx.setFillColor(theme.base.cgColor)
-    ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
-    if glow {
-        let colors = [theme.mauve.withAlphaComponent(0.28).cgColor, theme.mauve.withAlphaComponent(0).cgColor]
-        let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors as CFArray, locations: [0, 1])!
-        ctx.drawRadialGradient(
-            gradient, startCenter: CGPoint(x: size / 2, y: size * 1.05), startRadius: 0,
-            endCenter: CGPoint(x: size / 2, y: size * 1.05), endRadius: size * 0.85, options: [])
-    }
-    let side = size * markScale
-    let rect = CGRect(x: (size - side) / 2, y: (size - side) / 2 - size * 0.01, width: side, height: side)
-    mark(theme).draw(in: rect)
-}
-
-// The previews carry the Mac's rounded square on the 824pt grid.
-func macIcon(_ theme: Theme) -> NSBitmapImageRep {
-    bitmap(1024) { ctx in
-        let inset: CGFloat = 100
-        let rect = CGRect(x: inset, y: inset, width: 1024 - inset * 2, height: 1024 - inset * 2)
-        let path = CGPath(roundedRect: rect, cornerWidth: 185, cornerHeight: 185, transform: nil)
-        ctx.saveGState()
-        ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 24, color: NSColor.black.withAlphaComponent(0.3).cgColor)
-        ctx.addPath(path)
-        ctx.setFillColor(theme.base.cgColor)
-        ctx.fillPath()
-        ctx.restoreGState()
-        ctx.addPath(path)
-        ctx.clip()
-        ctx.translateBy(x: inset, y: inset)
-        drawIcon(ctx, size: 1024 - inset * 2, theme: theme, markScale: 0.62)
-    }
-}
-
-write(macIcon(mocha), to: brand.appending(path: "icon-mocha.png"))
-write(macIcon(latte), to: brand.appending(path: "icon-latte.png"))
+    name: "latte", title: "Latte", letters: hex(0x4C4F69), fill: hex(0x8839EF),
+    ring: hex(0xEA76CB), dot: hex(0x7287FD), underscore: hex(0xFE640B))
+// Letters `text`, the u and the dot `primary`, the ring and the underscore `accent`.
+let bedrockLight = Theme(
+    name: "bedrock-light", title: "Bedrock light", letters: bedrock("graphite-900"), fill: bedrock("indigo-600"),
+    ring: bedrock("coral-500"), dot: bedrock("indigo-600"), underscore: bedrock("coral-500"))
+let bedrockDark = Theme(
+    name: "bedrock-dark", title: "Bedrock dark", letters: bedrock("graphite-50"), fill: bedrock("indigo-400"),
+    ring: bedrock("coral-400"), dot: bedrock("indigo-400"), underscore: bedrock("coral-400"))
 
 func svgPath(_ path: CGPath) -> String {
     var d = ""
@@ -113,6 +73,7 @@ func registerFont(_ name: String) {
     CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
 }
 registerFont("Geist-ExtraBold")
+registerFont("Geist-Regular")
 registerFont("GeistMono-Bold")
 
 let fontSize: CGFloat = 100
@@ -144,34 +105,119 @@ var underscoreTransform = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: penX + 
 let underscore = CTFontCreatePathForGlyph(mono, underscoreGlyph, &underscoreTransform)!
 let width = Int((underscore.boundingBoxOfPath.maxX + fontSize * 0.06).rounded(.up))
 let height = Int((ascent + CTFontGetDescent(font)).rounded(.up))
+let viewTop = -Int(fontSize * 0.3)
 
 let u = glyphs.first { $0.char == "u" }!
 let lastE = glyphs.last!
 let fillTop = u.box.maxY - u.box.height / 3
+let fillClip = CGRect(x: CGFloat(Int(u.box.minX) - 1), y: fillTop, width: CGFloat(Int(u.box.width) + 2), height: CGFloat(Int(u.box.height)))
+let ringX = lastE.box.midX + fontSize * 0.12
+let ringY = lastE.box.minY - fontSize * 0.16
+let ringRadius = fontSize * 0.07
+let ringWidth = fontSize * 0.035
+let dotCenter = CGPoint(x: ringX + fontSize * 0.13, y: ringY - fontSize * 0.14)
+let dotRadius = fontSize * 0.04
 
-for theme in [mocha, latte] {
-    func css(_ color: NSColor) -> String {
-        let c = color.usingColorSpace(.sRGB)!
-        return String(format: "#%02x%02x%02x", Int(c.redComponent * 255), Int(c.greenComponent * 255), Int(c.blueComponent * 255))
-    }
+func css(_ color: NSColor) -> String {
+    let c = color.usingColorSpace(.sRGB)!
+    return String(format: "#%02x%02x%02x", Int(c.redComponent * 255), Int(c.greenComponent * 255), Int(c.blueComponent * 255))
+}
+
+for theme in [mocha, latte, bedrockLight, bedrockDark] {
     let letters = glyphs.map { svgPath($0.path) }.joined()
-    let ringX = lastE.box.midX + fontSize * 0.12
-    let ringY = lastE.box.minY - fontSize * 0.16
     let svg = """
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 \(-Int(fontSize * 0.3)) \(width) \(height + Int(fontSize * 0.3))">
-          <title>transmute wordmark (\(theme.name.capitalized))</title>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 \(viewTop) \(width) \(height - viewTop)">
+          <title>transmute wordmark (\(theme.title))</title>
           <defs>
             <clipPath id="u-fill"><rect x="\(Int(u.box.minX) - 1)" y="\(String(format: "%.2f", fillTop))" width="\(Int(u.box.width) + 2)" height="\(Int(u.box.height))"/></clipPath>
           </defs>
-          <path d="\(letters)" fill="\(css(theme.ink))"/>
-          <path d="\(svgPath(u.path))" fill="\(css(theme.mauve))" clip-path="url(#u-fill)"/>
-          <circle cx="\(String(format: "%.2f", ringX))" cy="\(String(format: "%.2f", ringY))" r="\(String(format: "%.2f", fontSize * 0.07))" fill="none" stroke="\(css(theme.pink))" stroke-width="\(String(format: "%.2f", fontSize * 0.035))"/>
-          <circle cx="\(String(format: "%.2f", ringX + fontSize * 0.13))" cy="\(String(format: "%.2f", ringY - fontSize * 0.14))" r="\(String(format: "%.2f", fontSize * 0.04))" fill="\(css(theme.lavender))"/>
-          <path d="\(svgPath(underscore))" fill="\(css(theme.peach))"/>
+          <path d="\(letters)" fill="\(css(theme.letters))"/>
+          <path d="\(svgPath(u.path))" fill="\(css(theme.fill))" clip-path="url(#u-fill)"/>
+          <circle cx="\(String(format: "%.2f", ringX))" cy="\(String(format: "%.2f", ringY))" r="\(String(format: "%.2f", ringRadius))" fill="none" stroke="\(css(theme.ring))" stroke-width="\(String(format: "%.2f", ringWidth))"/>
+          <circle cx="\(String(format: "%.2f", dotCenter.x))" cy="\(String(format: "%.2f", dotCenter.y))" r="\(String(format: "%.2f", dotRadius))" fill="\(css(theme.dot))"/>
+          <path d="\(svgPath(underscore))" fill="\(css(theme.underscore))"/>
         </svg>
 
         """
     try! svg.write(to: brand.appending(path: "wordmark-\(theme.name).svg"), atomically: true, encoding: .utf8)
 }
 
-print("Rendered previews and wordmarks.")
+// The social card: 1200×630, the light Bedrock look, headline left and the Crucible art right.
+func renderSocialCard() {
+    let size = CGSize(width: 1200, height: 630)
+    let context = CGContext(
+        data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    context.setFillColor(bedrock("paper-50").cgColor)
+    context.fill(CGRect(origin: .zero, size: size))
+
+    // The wordmark's paths are in SVG space (y down), so flip them into the context.
+    let scale: CGFloat = 0.46
+    let origin = CGPoint(x: 58, y: 52)
+    context.saveGState()
+    context.translateBy(x: origin.x, y: size.height - origin.y)
+    context.scaleBy(x: scale, y: -scale)
+    context.translateBy(x: 0, y: CGFloat(-viewTop))
+    context.setFillColor(bedrockLight.letters.cgColor)
+    for glyph in glyphs {
+        context.addPath(glyph.path)
+    }
+    context.fillPath()
+    context.saveGState()
+    context.clip(to: fillClip)
+    context.setFillColor(bedrockLight.fill.cgColor)
+    context.addPath(u.path)
+    context.fillPath()
+    context.restoreGState()
+    context.setStrokeColor(bedrockLight.ring.cgColor)
+    context.setLineWidth(ringWidth)
+    context.strokeEllipse(in: CGRect(x: ringX - ringRadius, y: ringY - ringRadius, width: ringRadius * 2, height: ringRadius * 2))
+    context.setFillColor(bedrockLight.dot.cgColor)
+    context.fillEllipse(in: CGRect(x: dotCenter.x - dotRadius, y: dotCenter.y - dotRadius, width: dotRadius * 2, height: dotRadius * 2))
+    context.setFillColor(bedrockLight.underscore.cgColor)
+    context.addPath(underscore)
+    context.fillPath()
+    context.restoreGState()
+
+    func draw(_ text: String, font name: String, size fontSize: CGFloat, tracking: CGFloat, color: NSColor, baseline: CGFloat) {
+        let font = CTFontCreateWithName(name as CFString, fontSize, nil)
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color.cgColor, .kern: tracking * fontSize]
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+        context.textPosition = CGPoint(x: 56, y: size.height - baseline)
+        CTLineDraw(line, context)
+    }
+    draw("Make strength", font: "Geist-ExtraBold", size: 96, tracking: -0.045, color: bedrock("graphite-900"), baseline: 262)
+    draw("a practice.", font: "Geist-ExtraBold", size: 96, tracking: -0.045, color: bedrock("graphite-900"), baseline: 362)
+    // `text-muted` in the light appearance.
+    draw("Native workout planner and logger.", font: "Geist-Regular", size: 30, tracking: 0, color: bedrock("slate-700"), baseline: 470)
+    draw("iPhone, Apple Watch and Mac.", font: "Geist-Regular", size: 30, tracking: 0, color: bedrock("slate-700"), baseline: 512)
+
+    let art = NSImage(contentsOf: brand.appending(path: "icon/crucible.png"))!
+    var artRect = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    let artImage = art.cgImage(forProposedRect: &artRect, context: nil, hints: nil)!
+    context.interpolationQuality = .high
+    context.draw(artImage, in: CGRect(x: 690, y: (size.height - 480) / 2, width: 480, height: 480))
+
+    let png = NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
+    try! png.write(to: root.appending(path: "site/assets/social.png"))
+}
+renderSocialCard()
+
+// The favicon and Apple touch icon: the square light preview, scaled down as 8-bit PNGs. Square
+// because iOS masks the touch icon itself, and small because the page loads the favicon on every visit.
+func renderSiteIcon(_ side: Int, to name: String) {
+    let preview = NSImage(contentsOf: brand.appending(path: "icon/preview-light.png"))!
+    var rect = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    let image = preview.cgImage(forProposedRect: &rect, context: nil, hints: nil)!
+    let context = CGContext(
+        data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    context.interpolationQuality = .high
+    context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+    let png = NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
+    try! png.write(to: root.appending(path: "site/assets/\(name)"))
+}
+renderSiteIcon(64, to: "icon-64.png")
+renderSiteIcon(180, to: "apple-touch-icon.png")
+
+print("Rendered wordmarks, the social card and the page's icons.")

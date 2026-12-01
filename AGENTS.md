@@ -345,8 +345,8 @@ Transmute: a SwiftUI workout planner for iPhone, Apple Watch and Mac (iOS, watch
 - Font: geist. Geist and Geist Mono are bundled in `Resources/Fonts` and registered per target (`UIAppFonts`, `ATSApplicationFontsPath`). iPhone, Mac and their widgets apply `.bedrockFontSet(.geist)`; Apple Watch and its widgets apply `.bedrockFontSet(FontSet.geist.monoOnly)`.
 - TransmuteUI depends on the `Bedrock` package, pinned to a revision in `Packages/TransmuteUI/Package.swift`. Every target reaches it through TransmuteUI. Moving the pin means changing the same revision in `ci_scripts/Package.resolved`, which Xcode Cloud resolves from; `ResolvedPinTests` fails until both agree.
 - Transmute's roles map onto Bedrock tokens: the primary action is `primary`; "now" (the current set, the rest timer, a streak) is `accent`; a record that turns gold is `reward`; a finished set is `success`; errors are `danger`. The full mapping is in `docs/specs/bedrock-design-system.md`.
-- The asset catalogue's accent colour and launch screen background copy Bedrock's `primary` and `bg` values, because the system reads them before SwiftUI runs. Nowhere else may a Bedrock value be copied.
-- The app icon, Mark, wordmark, `Brand/` and `site/` are still the earlier Catppuccin artwork until Chris redraws them.
+- The asset catalogue's accent colour and launch screen background copy Bedrock's `primary` and `bg` values, because the system reads them before SwiftUI runs. The product page's two `theme-color` tags copy `bg` for the same reason: browsers read them before CSS loads. Nowhere else may a Bedrock value be copied.
+- The app icon is Crucible (indigo and copper on paper or graphite; `Brand/README.md`). The Mark image and the Mocha and Latte wordmarks are still the earlier Catppuccin artwork until Chris redraws them. `site/` uses Bedrock: an unedited copy of the pinned commit's `design.css` and the Bedrock wordmarks.
 
 ### Skills
 
