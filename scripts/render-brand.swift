@@ -1,9 +1,8 @@
 #!/usr/bin/env swift
-// Renders the brand assets from the SVG masters in Brand/:
-//   - Brand/wordmark-{mocha,latte}.svg, outlined from Geist ExtraBold
-//   - Brand/icon-{mocha,latte}.png previews
+// Renders Brand/wordmark-{mocha,latte}.svg, outlined from Geist ExtraBold.
 //
-// The app icon itself is Apps/Shared/AppIcon.icon, an Icon Composer document.
+// The app icon is Apps/Shared/AppIcon.icon, an Icon Composer document; its master is
+// Brand/icon/crucible.png and isn't rendered here.
 // Usage: swift scripts/render-brand.swift   (from the repo root)
 
 import AppKit
@@ -32,64 +31,6 @@ let mocha = Theme(
 let latte = Theme(
     name: "latte", base: hex(0xEFF1F5), ink: hex(0x4C4F69), mauve: hex(0x8839EF),
     peach: hex(0xFE640B), pink: hex(0xEA76CB), lavender: hex(0x7287FD))
-
-func bitmap(_ size: Int, draw: (CGContext) -> Void) -> NSBitmapImageRep {
-    let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8,
-        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-        bytesPerRow: 0, bitsPerPixel: 0)!
-    let context = NSGraphicsContext(bitmapImageRep: rep)!
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = context
-    draw(context.cgContext)
-    NSGraphicsContext.restoreGraphicsState()
-    return rep
-}
-
-func write(_ rep: NSBitmapImageRep, to url: URL) {
-    try! rep.representation(using: .png, properties: [:])!.write(to: url)
-}
-
-func mark(_ theme: Theme) -> NSImage {
-    NSImage(contentsOf: brand.appending(path: "mark-\(theme.name).svg"))!
-}
-
-func drawIcon(_ ctx: CGContext, size: CGFloat, theme: Theme, markScale: CGFloat, glow: Bool = true) {
-    ctx.setFillColor(theme.base.cgColor)
-    ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
-    if glow {
-        let colors = [theme.mauve.withAlphaComponent(0.28).cgColor, theme.mauve.withAlphaComponent(0).cgColor]
-        let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors as CFArray, locations: [0, 1])!
-        ctx.drawRadialGradient(
-            gradient, startCenter: CGPoint(x: size / 2, y: size * 1.05), startRadius: 0,
-            endCenter: CGPoint(x: size / 2, y: size * 1.05), endRadius: size * 0.85, options: [])
-    }
-    let side = size * markScale
-    let rect = CGRect(x: (size - side) / 2, y: (size - side) / 2 - size * 0.01, width: side, height: side)
-    mark(theme).draw(in: rect)
-}
-
-// The previews carry the Mac's rounded square on the 824pt grid.
-func macIcon(_ theme: Theme) -> NSBitmapImageRep {
-    bitmap(1024) { ctx in
-        let inset: CGFloat = 100
-        let rect = CGRect(x: inset, y: inset, width: 1024 - inset * 2, height: 1024 - inset * 2)
-        let path = CGPath(roundedRect: rect, cornerWidth: 185, cornerHeight: 185, transform: nil)
-        ctx.saveGState()
-        ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 24, color: NSColor.black.withAlphaComponent(0.3).cgColor)
-        ctx.addPath(path)
-        ctx.setFillColor(theme.base.cgColor)
-        ctx.fillPath()
-        ctx.restoreGState()
-        ctx.addPath(path)
-        ctx.clip()
-        ctx.translateBy(x: inset, y: inset)
-        drawIcon(ctx, size: 1024 - inset * 2, theme: theme, markScale: 0.62)
-    }
-}
-
-write(macIcon(mocha), to: brand.appending(path: "icon-mocha.png"))
-write(macIcon(latte), to: brand.appending(path: "icon-latte.png"))
 
 func svgPath(_ path: CGPath) -> String {
     var d = ""
@@ -174,4 +115,4 @@ for theme in [mocha, latte] {
     try! svg.write(to: brand.appending(path: "wordmark-\(theme.name).svg"), atomically: true, encoding: .utf8)
 }
 
-print("Rendered previews and wordmarks.")
+print("Rendered wordmarks.")
