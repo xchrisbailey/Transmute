@@ -28,7 +28,8 @@ class PublishedSiteTests(unittest.TestCase):
         elements = page.elements
         self.assertEqual(sum(tag == "h1" for tag, _ in elements), 1)
         self.assertEqual(sum(tag == "main" for tag, _ in elements), 1)
-        self.assertIn(("html", {"lang": "en"}), elements)
+        html_attrs = next(a for t, a in elements if t == "html")
+        self.assertEqual((html_attrs.get("lang"), html_attrs.get("data-font")), ("en", "geist"))
         self.assertRegex(html, r"<title>[^<]+</title>")
         for name in ("description", "viewport"):
             self.assertTrue(any(a.get("name") == name and a.get("content") for _, a in elements))
@@ -43,7 +44,7 @@ class PublishedSiteTests(unittest.TestCase):
         for tag, attrs in elements:
             if tag == "img":
                 self.assertIn("alt", attrs)
-            for key in ("src", "href"):
+            for key in ("src", "href", "srcset"):
                 if key in attrs:
                     links.append((ROOT / "index.html", attrs[key]))
         for css in ROOT.rglob("*.css"):
@@ -70,6 +71,12 @@ class PublishedSiteTests(unittest.TestCase):
         image = ROOT / metadata["og:image"][len(canonical):]
         self.assertTrue(image.is_file(), "Social card must be inside the Pages artifact")
         self.assertTrue(image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_site_css_takes_every_colour_from_bedrock_tokens(self):
+        css = re.sub(r"/\*.*?\*/", "", (ROOT / "assets" / "site.css").read_text(), flags=re.S)
+        values = re.findall(r"[\w-]+\s*:\s*([^;{}]+)", css)
+        literals = [v.strip() for v in values if re.search(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(", v)]
+        self.assertEqual(literals, [], "site.css must use var(--bedrock-*) colours")
 
 
 if __name__ == "__main__":
