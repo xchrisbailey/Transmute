@@ -25,30 +25,40 @@ struct PlannedExerciseView: View {
                     ForEach(exercise.cues, id: \.self) { cue in
                         Label {
                             Text(verbatim: cue)
+                                .bedrockType(.body)
+                                .foregroundStyle(Colors.text)
                         } icon: {
                             Image(systemName: "checkmark")
                         }
                     }
                 } header: {
                     Text(PlanCopy.howTo)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 if !exercise.mistakes.isEmpty {
                     Section {
                         ForEach(exercise.mistakes, id: \.self) { mistake in
                             Label {
                                 Text(verbatim: mistake)
+                                    .bedrockType(.body)
+                                    .foregroundStyle(Colors.text)
                             } icon: {
                                 Image(systemName: "exclamationmark.triangle")
                             }
                         }
                     } header: {
                         Text(PlanCopy.watchFor)
+                            .bedrockType(.caption)
+                            .foregroundStyle(Colors.textMuted)
                     }
                 }
             }
             Section {
                 Toggle(isOn: $applyToAll) {
                     Text(PlanCopy.applyToAll)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 ForEach(Array(planned.orderedSets.enumerated()), id: \.element.persistentModelID) { index, set in
                     if !applyToAll || index == 0 {
@@ -68,6 +78,7 @@ struct PlannedExerciseView: View {
                     } label: {
                         Label {
                             Text(PlanCopy.addSet)
+                                .bedrockType(.body)
                         } icon: {
                             Image(systemName: "plus")
                         }
@@ -78,6 +89,7 @@ struct PlannedExerciseView: View {
                     } label: {
                         Label {
                             Text(PlanCopy.removeSet)
+                                .bedrockType(.body)
                         } icon: {
                             Image(systemName: "minus")
                         }
@@ -87,6 +99,8 @@ struct PlannedExerciseView: View {
                 .buttonStyle(.borderless)
             } header: {
                 Text(PlanCopy.targets)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             Section {
                 Button {
@@ -94,6 +108,7 @@ struct PlannedExerciseView: View {
                 } label: {
                     Label {
                         Text(PlanCopy.swap)
+                            .bedrockType(.body)
                     } icon: {
                         Image(systemName: "arrow.left.arrow.right")
                     }
@@ -119,11 +134,11 @@ struct SetTargetEditor: View {
     @Environment(\.effortDisplay) private var effort
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             if let number {
                 Text(PlanCopy.setNumber(number))
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             switch tracking {
             case .weightReps:
@@ -166,14 +181,19 @@ struct SetTargetEditor: View {
             // The row already has its label; the Mac would draw the field's as well.
             .labelsHidden()
             .multilineTextAlignment(.trailing)
-            .brandNumberFont(size: 17)
+            .bedrockType(.title3.numeric)
+            .foregroundStyle(Colors.text)
             #if os(iOS)
                 .keyboardType(.decimalPad)
             #endif
             Text(verbatim: units.weightSymbol)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
                 .accessibilityHidden(true)
         } label: {
             Text(PlanCopy.load)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
         }
     }
 
@@ -184,9 +204,12 @@ struct SetTargetEditor: View {
             ) {
                 LabeledContent {
                     Text(rpe, format: .number.precision(.fractionLength(0...1)))
-                        .brandNumberFont(size: 17)
+                        .bedrockType(.title3.numeric)
+                        .foregroundStyle(Colors.text)
                 } label: {
                     Text(PlanCopy.rpe)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             }
         }
@@ -201,9 +224,12 @@ struct SetTargetEditor: View {
         ) {
             LabeledContent {
                 Text(value, format: .number)
-                    .brandNumberFont(size: 17)
+                    .bedrockType(.title3.numeric)
+                    .foregroundStyle(Colors.text)
             } label: {
                 Text(label)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         }
     }
@@ -224,7 +250,7 @@ struct SwapSheet: View {
                         pick($0)
                     }
                 } else {
-                    List {
+                    BrandList {
                         Section {
                             ForEach(
                                 PlanEditor.alternatives(
@@ -239,12 +265,15 @@ struct SwapSheet: View {
                             }
                         } header: {
                             Text(PlanCopy.similar)
+                                .bedrockType(.caption)
+                                .foregroundStyle(Colors.textMuted)
                         }
                         Button {
                             searchesEverything = true
                         } label: {
                             Label {
                                 Text(PlanCopy.searchAll)
+                                    .bedrockType(.body)
                             } icon: {
                                 Image(systemName: "magnifyingglass")
                             }
@@ -279,7 +308,7 @@ private struct AlternativeRow: View {
     let alternative: PlanEditor.Alternative
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             ExerciseRow(exercise: alternative.exercise)
             if let relation = alternative.relation {
                 Label {
@@ -289,9 +318,9 @@ private struct AlternativeRow: View {
                 }
                 // A list row tints a label's icon and moves it into the row's gutter.
                 .labelStyle(.titleAndIcon)
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
-                .padding(.bottom, 4)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
+                .padding(.bottom, Space.s1)
             }
         }
         .contentShape(.rect)

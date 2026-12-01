@@ -74,8 +74,8 @@
                     Section {
                         Text(error.message)
                         Text(verbatim: "\(error)")
-                            .font(.caption.monospaced())
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.caption.numeric)
+                            .foregroundStyle(Colors.textMuted)
                     }
                 }
             }
