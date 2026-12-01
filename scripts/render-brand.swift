@@ -1,9 +1,9 @@
 #!/usr/bin/env swift
 // Renders Brand/wordmark-{mocha,latte,bedrock-light,bedrock-dark}.svg, outlined from Geist ExtraBold,
-// and the product page's social card, site/assets/social.png.
+// and the product page's social card and icons in site/assets.
 //
 // The app icon is Apps/Shared/AppIcon.icon, an Icon Composer document; its master is
-// Brand/icon/crucible.png and isn't rendered here.
+// Brand/icon/crucible.png. The page's icons are scaled from Brand/icon/preview-light.png.
 // Usage: swift scripts/render-brand.swift   (from the repo root)
 
 import AppKit
@@ -203,4 +203,21 @@ func renderSocialCard() {
 }
 renderSocialCard()
 
-print("Rendered wordmarks and the social card.")
+// The favicon and Apple touch icon: the square light preview, scaled down as 8-bit PNGs. Square
+// because iOS masks the touch icon itself, and small because the page loads the favicon on every visit.
+func renderSiteIcon(_ side: Int, to name: String) {
+    let preview = NSImage(contentsOf: brand.appending(path: "icon/preview-light.png"))!
+    var rect = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    let image = preview.cgImage(forProposedRect: &rect, context: nil, hints: nil)!
+    let context = CGContext(
+        data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    context.interpolationQuality = .high
+    context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+    let png = NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
+    try! png.write(to: root.appending(path: "site/assets/\(name)"))
+}
+renderSiteIcon(64, to: "icon-64.png")
+renderSiteIcon(180, to: "apple-touch-icon.png")
+
+print("Rendered wordmarks, the social card and the page's icons.")

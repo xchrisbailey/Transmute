@@ -40,11 +40,4 @@ ictool="/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents
 
 Platforms are `iOS`, `macOS` and `watchOS`. Renditions are `Default`, `Dark`, `TintedDark`, `TintedLight`, `ClearDark` and `ClearLight`.
 
-The product page's favicon and Apple touch icon are the same render at 512 and 180px. Regenerate them when the icon changes:
-
-```bash
-for size in 512 180; do
-  "$ictool" Apps/Shared/AppIcon.icon --export-image --output-file site/assets/icon-$size.png \
-    --platform iOS --rendition Default --width $size --height $size --scale 1
-done
-```
+The product page's favicon (`icon-64.png`) and Apple touch icon (`apple-touch-icon.png`) are `icon/preview-light.png` scaled down by `scripts/render-brand.swift`. When the icon changes, update the previews here and rerun the script.
