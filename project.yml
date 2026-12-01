@@ -102,8 +102,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: computer.srcery.transmute
             CFBundleURLSchemes: [transmute]
+        # Bedrock's bg, copied into the asset catalogue because the system draws it before SwiftUI runs.
         UILaunchScreen:
-          UIColorName: BrandBase
+          UIColorName: LaunchBackground
         UIAppFonts: [Geist-Regular.otf, Geist-Medium.otf, Geist-SemiBold.otf, Geist-Bold.otf, Geist-ExtraBold.otf, GeistMono-Regular.otf, GeistMono-Medium.otf, GeistMono-SemiBold.otf, GeistMono-Bold.otf, GeistMono-ExtraBold.otf]
 
   # The Live Activity (#11), Today on the Home Screen and Lock Screen, and the Control Center
