@@ -32,6 +32,7 @@ public struct IntelligenceNotice: View {
                     } label: {
                         Text(Copy.openSettings)
                             .bedrockType(.body)
+                            .foregroundStyle(Colors.primaryText)
                     }
                     .buttonStyle(.bordered)
                 }

@@ -46,6 +46,7 @@ struct PlanHistoryView: View {
                             } label: {
                                 Text(PlanCopy.makeActive)
                                     .bedrockType(.body)
+                                    .foregroundStyle(Colors.primaryText)
                             }
                             .buttonStyle(.bordered)
                         }

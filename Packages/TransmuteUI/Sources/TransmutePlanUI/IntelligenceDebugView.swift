@@ -74,7 +74,7 @@
                     Section {
                         Text(error.message)
                         Text(verbatim: "\(error)")
-                            .bedrockType(.caption.numeric)
+                            .bedrockType(.code)
                             .foregroundStyle(Colors.textMuted)
                     }
                 }

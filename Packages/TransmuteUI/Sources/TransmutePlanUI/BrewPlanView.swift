@@ -191,6 +191,7 @@ public struct BrewPlanView: View {
             } label: {
                 Text(BrewCopy.brewAgain)
                     .bedrockType(.body)
+                    .foregroundStyle(Colors.primaryText)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.bordered)
