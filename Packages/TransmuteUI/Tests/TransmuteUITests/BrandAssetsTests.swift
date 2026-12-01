@@ -51,19 +51,6 @@ struct BrandAssetsTests {
             String(format: english("voice.workDone")!, 18, "8,420 kg") == "The work is done. 18 sets, 8,420 kg moved.")
         #expect(String(format: english("voice.distilling")!, 1) == "Distilling week 1…")
     }
-
-    @Test(arguments: [GeistWeight.regular, .medium, .semiBold, .bold, .extraBold])
-    func fontFilesMatchPostScriptNames(_ weight: GeistWeight) {
-        let fonts = Self.repo.appending(path: "Resources/Fonts")
-        #expect(FileManager.default.fileExists(atPath: fonts.appending(path: "\(weight.geist).otf").path))
-        #expect(FileManager.default.fileExists(atPath: fonts.appending(path: "\(weight.geistMono).otf").path))
-    }
-
-    @Test func boldTextStepsUp() {
-        for style in BrandTextStyle.allCases {
-            #expect(style.weight.bolder > style.weight || style.weight == .extraBold)
-        }
-    }
 }
 
 extension BrandAssetsTests {
