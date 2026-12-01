@@ -25,26 +25,29 @@ struct AboutInfo: Equatable {
 struct AboutSection: View {
     private let info = AboutInfo.current
     @State private var showsLicence = false
+    @Environment(\.bedrockFontSet) private var fontSet
     @Environment(\.legibilityWeight) private var legibilityWeight
 
     var body: some View {
         Section {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 Text(versionLine)
-                    .brandFont(.body)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                 buildRow
             }
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
             Text(SettingsAboutCopy.catalog)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 showsLicence = true
             } label: {
                 Label {
                     Text(SettingsAboutCopy.licence)
+                        .bedrockType(.body)
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: "doc.text")
@@ -59,26 +62,29 @@ struct AboutSection: View {
             }
         } header: {
             Text(SettingsScreenCopy.paneAbout)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 
-    /// The `voice.about` line, with the version itself in the number font at the body size (15).
+    /// The `voice.about` line, with the version itself in body's figures. A run of an
+    /// `AttributedString` can't take a view modifier, so the font is built from the environment.
     private var versionLine: AttributedString {
         var line = AttributedString(String(localized: Copy.about(version: info.version)))
         if let range = line.range(of: info.version) {
-            line[range].font = .brandNumber(size: 15, relativeTo: .body, bold: legibilityWeight == .bold)
+            line[range].font = Font.bedrock(.body.numeric, fontSet: fontSet, bold: legibilityWeight == .bold)
         }
         return line
     }
 
-    /// "Build" and its number (label size, 13.5) side by side, or one under the other when they don't fit.
+    /// "Build" and its number side by side, or one under the other when they don't fit.
     private var buildRow: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s2) {
                 buildLabel
                 buildNumber
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 buildLabel
                 buildNumber
             }
@@ -87,14 +93,14 @@ struct AboutSection: View {
 
     private var buildLabel: some View {
         Text(SettingsAboutCopy.build)
-            .brandFont(.label)
-            .foregroundStyle(Color.brandText(\.subtext))
+            .bedrockType(.caption)
+            .foregroundStyle(Colors.textMuted)
     }
 
     private var buildNumber: some View {
         Text(info.build)
-            .brandNumberFont(size: 13.5, relativeTo: .subheadline)
-            .foregroundStyle(Color.brand(\.ink))
+            .bedrockType(.callout.numeric)
+            .foregroundStyle(Colors.text)
     }
 }
 
@@ -134,12 +140,12 @@ struct FontLicenceView: View {
                     Text(SettingsAboutCopy.licenceMissing)
                 }
             }
-            .brandFont(.label)
-            .foregroundStyle(Color.brand(\.ink))
+            .bedrockType(.callout)
+            .foregroundStyle(Colors.text)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
+            .padding(Space.s4)
         }
-        .background(Color.brand(\.base))
+        .background(Colors.bg)
         .navigationTitle(Text(SettingsAboutCopy.licence))
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

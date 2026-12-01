@@ -16,6 +16,8 @@
                         }
                     } label: {
                         Text(ProfileCopy.units)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                     .pickerStyle(.segmented)
                 }
@@ -24,12 +26,16 @@
                 LabeledContent {
                     TextField(value: $draft.birthYear, format: .number.grouping(.never)) {
                         Text(ProfileCopy.birthYear)
+                            .foregroundStyle(Colors.textSubtle)
                     }
                     .numericEntry()
                     .multilineTextAlignment(.trailing)
-                    .brandNumberFont(size: 17)
+                    .bedrockType(.title3.numeric)
+                    .foregroundStyle(Colors.text)
                 } label: {
                     Text(ProfileCopy.birthYear)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Picker(selection: $draft.sex) {
                     Text(ProfileCopy.preferNotToSay).tag(Sex?.none)
@@ -38,17 +44,23 @@
                     }
                 } label: {
                     Text(ProfileCopy.sex)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                     Text(ProfileCopy.sexNote)
+                        .bedrockType(.callout)
+                        .foregroundStyle(Colors.textMuted)
                 }
             } footer: {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.s1) {
                     ForEach(draft.bodyIssues.filter(\.isShown), id: \.self) { issue in
                         Label {
                             Text(issue.message)
+                                .foregroundStyle(Colors.dangerText)
                         } icon: {
                             Image(systemName: "exclamationmark.circle")
+                                .foregroundStyle(Colors.danger)
                         }
-                        .foregroundStyle(Color.brandText(\.alert))
+                        .bedrockType(.caption)
                     }
                 }
             }
@@ -84,19 +96,17 @@
                         draft.experience = level
                     } label: {
                         HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Space.s1) {
                                 Text(level.label)
-                                    .brandFont(.exerciseTitle)
-                                    .foregroundStyle(Color.brand(\.ink))
+                                    .bedrockType(.title3)
+                                    .foregroundStyle(Colors.text)
                                 Text(level.detail)
-                                    .brandFont(.body)
-                                    .foregroundStyle(Color.brandText(\.subtext))
+                                    .bedrockType(.body)
+                                    .foregroundStyle(Colors.textMuted)
                             }
                             Spacer()
                             Image(systemName: draft.experience == level ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(
-                                    draft.experience == level ? Color.brand(\.magic) : Color.brand(\.overlay0)
-                                )
+                                .foregroundStyle(draft.experience == level ? Colors.primary : Colors.borderStrong)
                                 .accessibilityHidden(true)
                         }
                         .contentShape(.rect)
@@ -113,8 +123,12 @@
                     }
                 } header: {
                     Text(ProfileCopy.knownLiftsTitle)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 } footer: {
                     Text(ProfileCopy.knownLiftsNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
         }
@@ -130,18 +144,23 @@
             let name = ExerciseLibrary.bundled.exercise(id: exerciseID)?.name ?? exerciseID
             VStack(alignment: .leading) {
                 Text(verbatim: name)
-                    .brandFont(.label)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.text)
                 HStack {
                     WeightField(label: ProfileCopy.weight, kg: weight, units: units)
                     TextField(value: reps, format: .number) {
                         Text(ProfileCopy.reps)
+                            .foregroundStyle(Colors.textSubtle)
                     }
                     .numericEntry()
                     .multilineTextAlignment(.trailing)
-                    .brandNumberFont(size: 17)
+                    .bedrockType(.title3.numeric)
+                    .foregroundStyle(Colors.text)
                     .frame(maxWidth: 60)
                     .accessibilityLabel(Text(ProfileCopy.reps))
                     Text(verbatim: "×")
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                         .accessibilityHidden(true)
                 }
             }
@@ -185,17 +204,21 @@
             Section {
                 TextField(text: $draft.goalText, axis: .vertical) {
                     Text(ProfileCopy.goalPrompt)
+                        .foregroundStyle(Colors.textSubtle)
                 }
                 .lineLimit(2...5)
-                .brandFont(.body)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             }
             Section {
                 ChipFlow(items: GoalChoice.allCases) { choice in
                     Chip(label: choice.label, isOn: tag(choice.tag))
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, Space.s1)
             } header: {
                 Text(ProfileCopy.goalChips)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
 
@@ -216,11 +239,15 @@
             Section {
                 TextField(text: $draft.sport, axis: .vertical) {
                     Text(ProfileCopy.sportPrompt)
+                        .foregroundStyle(Colors.textSubtle)
                 }
                 .lineLimit(1...3)
-                .brandFont(.body)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             } footer: {
                 Text(ProfileCopy.sportNote)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             .onAppear {
                 if draft.sport.isEmpty, let sport = ProfileDraft.mentionedSport(in: draft.goalText), sport != "court" {

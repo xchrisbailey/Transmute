@@ -1,7 +1,7 @@
 #if !os(watchOS)
     import SwiftUI
 
-    /// A toggle shown as a pill. Selection is shown with a checkmark as well as colour.
+    /// A toggle shown as a chip. Selection is shown with a checkmark as well as colour.
     struct Chip: View {
         let label: LocalizedStringResource
         @Binding var isOn: Bool
@@ -10,20 +10,20 @@
             Button {
                 isOn.toggle()
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: Space.s2) {
                     if isOn {
                         Image(systemName: "checkmark")
                             .accessibilityHidden(true)
                     }
                     Text(label)
-                        .brandFont(.label)
+                        .bedrockType(.callout)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
+                .padding(.horizontal, Space.s4)
+                .padding(.vertical, Space.s3)
                 .frame(minHeight: 44)
-                .foregroundStyle(isOn ? Color.brand(\.base) : Color.brand(\.ink))
-                .background(isOn ? Color.brand(\.magic) : Color.brand(\.surface0), in: .capsule)
-                .contentShape(.capsule)
+                .foregroundStyle(isOn ? Colors.onPrimary : Colors.text)
+                .background(isOn ? Colors.primary : Colors.bgSubtle, in: .rect(cornerRadius: Radius.sm))
+                .contentShape(.rect(cornerRadius: Radius.sm))
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(isOn ? [.isSelected] : [])
@@ -37,7 +37,7 @@
         @ViewBuilder let content: (Item) -> Content
 
         var body: some View {
-            FlowLayout(spacing: 8) {
+            FlowLayout(spacing: Space.s2) {
                 ForEach(items, id: \.self, content: content)
             }
         }

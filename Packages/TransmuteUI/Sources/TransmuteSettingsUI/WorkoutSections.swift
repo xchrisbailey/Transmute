@@ -16,23 +16,37 @@ struct WorkoutSections: View {
                 restPicker(SettingsScreenCopy.warmUpRest, seconds: $profile.preferences.warmUpRestSeconds)
             } header: {
                 Text(SettingsScreenCopy.rest)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             } footer: {
                 Text(SettingsScreenCopy.restNote)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             Section {
                 Toggle(isOn: $profile.preferences.autoStartRest) {
                     Text(SettingsScreenCopy.autoStartRest)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Toggle(isOn: $profile.preferences.restSound) {
                     Text(SettingsScreenCopy.restSound)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Toggle(isOn: $profile.preferences.restHaptics) {
                     Text(SettingsScreenCopy.restHaptics)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             } header: {
                 Text(SettingsScreenCopy.restAlerts)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             } footer: {
                 Text(SettingsScreenCopy.restHapticsNote)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             Section {
                 effortPicker(
@@ -43,23 +57,30 @@ struct WorkoutSections: View {
                     automaticShows: WorkoutPreferences().showsPercentOfMax(for: profile.experience))
             } header: {
                 Text(SettingsScreenCopy.setsShow)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             } footer: {
                 // The same one-line explanations as the plan's "What's this?" glossary.
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.s2) {
                     Text(PlanCopy.rpeHelp)
                     Text(PlanCopy.oneRepMaxHelp)
                     Text(SettingsScreenCopy.effortNote)
                 }
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
             }
             Section {
                 Toggle(isOn: $profile.preferences.warmUpSets) {
                     Text(SettingsScreenCopy.warmUpSets)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             } footer: {
                 Text(SettingsScreenCopy.warmUpSetsNote)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
-        .tint(Color.brand(\.magic))
         .onChange(of: profile.preferences) {
             try? context.save()
         }
@@ -72,6 +93,8 @@ struct WorkoutSections: View {
             }
         } label: {
             Text(label)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
         }
         .settingsPickerStyle()
     }
@@ -90,6 +113,8 @@ struct WorkoutSections: View {
             }
         } label: {
             Text(label)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
         }
         .settingsPickerStyle()
     }
@@ -97,8 +122,9 @@ struct WorkoutSections: View {
 
 #Preview {
     let fixture = SampleData.previewFixture()
-    return Form {
+    return BrandForm {
         WorkoutSections(profile: fixture.profile)
     }
     .modelContainer(fixture.container)
+    .bedrockRoot()
 }
