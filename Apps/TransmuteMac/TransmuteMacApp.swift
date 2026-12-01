@@ -26,6 +26,7 @@ struct TransmuteMacApp: App {
             RootView()
                 .frame(minWidth: 900, idealWidth: 1180, minHeight: 600, idealHeight: 760)
                 .appearance(appearance)
+                .bedrockRoot()
                 .reloadsWidgetsOnLeavingForeground()
                 // A widget's link comes to the window that's open rather than a new one.
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
@@ -39,6 +40,7 @@ struct TransmuteMacApp: App {
         Settings {
             SettingsRoot()
                 .appearance(appearance)
+                .bedrockRoot()
         }
         .modelContainer(container)
 
@@ -49,6 +51,7 @@ struct TransmuteMacApp: App {
                 }
                 .frame(minWidth: 420, minHeight: 480)
                 .appearance(appearance)
+                .bedrockRoot()
             }
         #endif
     }

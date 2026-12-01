@@ -6,6 +6,8 @@ import WidgetKit
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
+        // swiftlint:disable:next todo
+        // TODO(#137): bedrockRoot() on the widget's view.
         StaticConfiguration(kind: TodayGlance.widgetKind, provider: TodayProvider()) { entry in
             TodayWidgetView(glance: entry.glance)
         }

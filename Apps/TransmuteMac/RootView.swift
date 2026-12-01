@@ -21,7 +21,6 @@ struct RootView: View {
     var body: some View {
         if let profile = profiles.first {
             MacShell(profile: profile, plan: plans.first, service: service, streakWeeks: streak)
-                .tint(Color.brand(\.magic))
                 .workoutPreferences(of: profile)
         } else {
             OnboardingFlow {
@@ -179,6 +178,5 @@ struct SettingsRoot: View {
 
     var body: some View {
         SettingsView(profile: profiles.first, service: service)
-            .tint(Color.brand(\.magic))
     }
 }
