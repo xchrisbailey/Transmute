@@ -26,18 +26,18 @@ struct WorkoutSections: View {
             Section {
                 Toggle(isOn: $profile.preferences.autoStartRest) {
                     Text(SettingsScreenCopy.autoStartRest)
-                    .bedrockType(.body)
-                    .foregroundStyle(Colors.text)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Toggle(isOn: $profile.preferences.restSound) {
                     Text(SettingsScreenCopy.restSound)
-                    .bedrockType(.body)
-                    .foregroundStyle(Colors.text)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Toggle(isOn: $profile.preferences.restHaptics) {
                     Text(SettingsScreenCopy.restHaptics)
-                    .bedrockType(.body)
-                    .foregroundStyle(Colors.text)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             } header: {
                 Text(SettingsScreenCopy.restAlerts)
@@ -72,8 +72,8 @@ struct WorkoutSections: View {
             Section {
                 Toggle(isOn: $profile.preferences.warmUpSets) {
                     Text(SettingsScreenCopy.warmUpSets)
-                    .bedrockType(.body)
-                    .foregroundStyle(Colors.text)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             } footer: {
                 Text(SettingsScreenCopy.warmUpSetsNote)
@@ -93,8 +93,8 @@ struct WorkoutSections: View {
             }
         } label: {
             Text(label)
-            .bedrockType(.body)
-            .foregroundStyle(Colors.text)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
         }
         .settingsPickerStyle()
     }
@@ -113,8 +113,8 @@ struct WorkoutSections: View {
             }
         } label: {
             Text(label)
-            .bedrockType(.body)
-            .foregroundStyle(Colors.text)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
         }
         .settingsPickerStyle()
     }

@@ -203,8 +203,8 @@
                 }
             } label: {
                 Text(label)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         }
 

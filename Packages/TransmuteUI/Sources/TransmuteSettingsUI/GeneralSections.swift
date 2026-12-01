@@ -14,8 +14,8 @@ struct UnitsSection: View {
                 Text(SettingsScreenCopy.pounds).tag(UnitSystem.imperial)
             } label: {
                 Text(SettingsScreenCopy.weight)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             .settingsPickerStyle()
             Picker(selection: unit(\.height)) {
@@ -24,8 +24,8 @@ struct UnitsSection: View {
                 Text(SettingsScreenCopy.feetAndInches).tag(UnitSystem?.some(.imperial))
             } label: {
                 Text(SettingsScreenCopy.height)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             .settingsPickerStyle()
             Picker(selection: unit(\.distance)) {
@@ -34,8 +34,8 @@ struct UnitsSection: View {
                 Text(SettingsScreenCopy.miles).tag(UnitSystem?.some(.imperial))
             } label: {
                 Text(SettingsScreenCopy.distance)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             .settingsPickerStyle()
         } header: {
@@ -73,15 +73,15 @@ struct EquipmentLinksSection: View {
                 PlateSetupView(inventory: plates)
             } label: {
                 Text(PlateCopy.setup)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             NavigationLink {
                 ProgressionSettingsView(profile: profile)
             } label: {
                 Text(ProgressionCopy.title)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         } header: {
             Text(SettingsScreenCopy.equipment)
@@ -115,8 +115,8 @@ struct AppearanceSection: View {
                 }
             } label: {
                 Text(SettingsScreenCopy.appearance)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             .settingsPickerStyle()
         } header: {

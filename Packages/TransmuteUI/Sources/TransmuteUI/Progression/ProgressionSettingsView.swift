@@ -69,8 +69,8 @@
                 }
             } label: {
                 Text(label)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         }
 
@@ -78,8 +78,8 @@
             let name = name(of: exerciseID)
             return HStack {
                 Text(verbatim: name)
-                .bedrockType(.body)
-                .foregroundStyle(Colors.text)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                 Spacer()
                 Button {
                     release(exerciseID)
