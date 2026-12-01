@@ -3,12 +3,14 @@ import RelevanceKit
 import SwiftData
 import SwiftUI
 import TransmuteCore
+import TransmuteUI
 import WidgetKit
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: TodayGlance.watchWidgetKind, provider: TodayProvider()) { entry in
             TodayWidgetView(glance: entry.glance)
+                .bedrockRoot()
         }
         .configurationDisplayName(Text(GlanceCopy.today))
         .description(Text(GlanceCopy.watchTodayDescription))

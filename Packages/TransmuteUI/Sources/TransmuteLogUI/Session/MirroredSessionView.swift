@@ -37,10 +37,12 @@ public struct MirroredSessionView: View {
                         }
                     } header: {
                         Text(verbatim: exercise.name)
+                            .bedrockType(.caption)
+                            .foregroundStyle(Colors.textMuted)
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) { bar }
+            .safeAreaBar(edge: .bottom) { bar }
             .navigationTitle(Text(verbatim: snapshot?.title ?? ""))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
@@ -105,11 +107,12 @@ public struct MirroredSessionView: View {
     private func heartRate(_ bpm: Double) -> some View {
         Label {
             Text(verbatim: "\(Int(bpm.rounded()))")
-                .brandNumberFont(size: 20, relativeTo: .title3)
+                .bedrockType(.title2.numeric)
+                .foregroundStyle(Colors.text)
         } icon: {
             Image(systemName: "heart.fill")
+                .foregroundStyle(Palette.rose500)
         }
-        .foregroundStyle(Color.brandText(\.alert))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(LogCopy.heartRate(Int(bpm.rounded()))))
     }
@@ -123,16 +126,16 @@ public struct MirroredSessionView: View {
         let isCurrent = snapshot?.current == SetRef(exerciseOrder: exercise.order, setOrder: set.order)
         return HStack {
             Text(verbatim: set.isWarmUp ? "W" : "\(number)")
-                .brandNumberFont(size: 17)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.title3.numeric)
+                .foregroundStyle(Colors.textMuted)
                 .frame(width: 44, alignment: .leading)
             Text(verbatim: numbers.joined(separator: " × "))
-                .brandNumberFont(size: 20, relativeTo: .title3)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title2.numeric)
+                .foregroundStyle(Colors.text)
             Spacer()
             Image(systemName: set.isCompleted ? "checkmark.circle.fill" : isCurrent ? "circle.dotted" : "circle")
                 .foregroundStyle(
-                    set.isCompleted ? Color.brand(\.done) : isCurrent ? Color.brand(\.now) : Color.brand(\.overlay0))
+                    set.isCompleted ? Colors.success : isCurrent ? Colors.accent : Colors.borderStrong)
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
@@ -150,14 +153,14 @@ public struct MirroredSessionView: View {
     }
 
     @ViewBuilder private var bar: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Space.s3) {
             Label {
                 Text(LogCopy.onWatch)
             } icon: {
                 Image(systemName: "applewatch")
             }
-            .brandFont(.label)
-            .foregroundStyle(Color.brandText(\.subtext))
+            .bedrockType(.caption)
+            .foregroundStyle(Colors.textMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
             if let snapshot {
                 if snapshot.isFinished {
@@ -168,20 +171,23 @@ public struct MirroredSessionView: View {
                     current(ref, in: exercise)
                 } else {
                     Text(LogCopy.allLogged)
-                        .brandFont(.body)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     mainButton(LogCopy.finish, spoken: LogCopy.finishVoiceControl) { link.send(.finish(at: .now)) }
                 }
             }
         }
-        .padding()
-        .background(.bar)
+        .padding(Space.s4)
+        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .padding(.horizontal, Space.s4)
     }
 
     private var finished: some View {
         Group {
             Text(LogCopy.finishedOnWatch)
-                .brandFont(.body)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
             mainButton(LogCopy.done) {
                 link.dismissMirrored()
@@ -195,8 +201,8 @@ public struct MirroredSessionView: View {
             // Redraws when the rest ends, so the bar moves on to the next set.
             TimelineView(.explicit([end])) { _ in
                 Text(timerInterval: Date.now...max(end, .now), countsDown: true)
-                    .brandNumberFont(size: 24, relativeTo: .title2)
-                    .foregroundStyle(Color.brandText(\.now))
+                    .bedrockType(.title2.numeric)
+                    .foregroundStyle(Colors.accentText)
                     .accessibilityLabel(Text(LogCopy.intervalRest))
             }
             Spacer()
@@ -204,7 +210,7 @@ public struct MirroredSessionView: View {
                 link.send(.adjustRest(by: 15, at: .now))
             } label: {
                 Image(systemName: "plus.circle")
-                    .font(.title2)
+                    .bedrockType(.title2)
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(Text(LogCopy.addRest))
@@ -213,7 +219,7 @@ public struct MirroredSessionView: View {
                 link.send(.startRest(seconds: nil, at: .now))
             } label: {
                 Image(systemName: "forward.end.circle")
-                    .font(.title2)
+                    .bedrockType(.title2)
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(Text(LogCopy.skipRest))
@@ -226,13 +232,14 @@ public struct MirroredSessionView: View {
         let dial = dial(for: exercise)
         return Group {
             Text(verbatim: exercise.name)
-                .brandFont(.exerciseTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
             ForEach(dial.fields, id: \.self) { field in
                 Stepper {
                     Text(verbatim: stepperLabel(field, dial))
-                        .brandNumberFont(size: 20, relativeTo: .title3)
+                        .bedrockType(.title2.numeric)
+                        .foregroundStyle(Colors.text)
                 } onIncrement: {
                     values = dial.adjusting(field, by: 1, in: values)
                 } onDecrement: {
@@ -261,11 +268,11 @@ public struct MirroredSessionView: View {
     ) -> some View {
         Button(action: action) {
             Text(title)
-                .brandFont(.exerciseTitle)
+                .bedrockType(.title3)
+                .primaryButtonLabel()
                 .frame(maxWidth: .infinity, minHeight: 52)
         }
         .buttonStyle(.borderedProminent)
-        .tint(Color.brand(\.magic))
         .accessibilityInputLabels(([spoken, title] as [LocalizedStringResource?]).compactMap { $0 }.map { Text($0) })
     }
 }

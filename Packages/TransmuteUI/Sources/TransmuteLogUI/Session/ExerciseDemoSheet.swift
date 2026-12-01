@@ -26,15 +26,17 @@
         var body: some View {
             NavigationStack {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: Space.s4) {
                         if let report = demo.report {
                             reportContent(report)
                         } else {
                             guideContent
                         }
                     }
+                    .bedrockType(.body)
                     .padding()
                 }
+                .background(Colors.bg)
                 .navigationTitle(Text(verbatim: demo.name))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -76,21 +78,29 @@
             }
             playerControls
             equipmentSection
-            Text(DemoCopy.cues).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(DemoCopy.cues)
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
+                .accessibilityAddTraits(.isHeader)
             ForEach(Array(demo.cues.enumerated()), id: \.offset) { _, cue in
-                Text(verbatim: cue).frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: cue)
+                    .foregroundStyle(Colors.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             if demo.viewed != nil {
                 Button {
                     demo.beginReport()
                 } label: {
                     Text(DemoCopy.report)
+                        .foregroundStyle(Colors.primaryText)
                 }
                 .buttonStyle(.bordered)
                 .frame(minHeight: 44)
             }
             if !demo.choices.isEmpty {
-                Text(DemoCopy.disclosure).font(.footnote)
+                Text(DemoCopy.disclosure)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 Link(destination: URL(string: "https://www.youtube.com/t/terms")!) {
                     Text(DemoCopy.terms)
                 }
@@ -102,30 +112,54 @@
 
         /// The exact text that GitHub or the clipboard would receive, shown before either happens.
         @ViewBuilder private func reportContent(_ report: DemoReport) -> some View {
-            Text(DemoCopy.report).font(.title2).accessibilityAddTraits(.isHeader)
+            Text(DemoCopy.report)
+                .bedrockType(.title2)
+                .foregroundStyle(Colors.text)
+                .accessibilityAddTraits(.isHeader)
             Text(DemoCopy.reportNotice)
-            Text(DemoCopy.reportDescription).font(.headline)
+                .foregroundStyle(Colors.text)
+            Text(DemoCopy.reportDescription)
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
             TextEditor(text: reportDescription)
+                .foregroundStyle(Colors.text)
+                .scrollContentBackground(.hidden)
                 .frame(minHeight: 100)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.secondary))
+                .background {
+                    RoundedRectangle(cornerRadius: Radius.sm)
+                        .fill(Colors.bgSubtle)
+                        .strokeBorder(Colors.borderStrong)
+                }
                 .accessibilityLabel(Text(DemoCopy.reportDescription))
             if report.isDescriptionCut {
-                Text(DemoCopy.reportLimit).font(.footnote)
+                Text(DemoCopy.reportLimit)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
-            Text(DemoCopy.reportPreview).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(DemoCopy.reportPreview)
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
+                .accessibilityAddTraits(.isHeader)
             Text(verbatim: report.copyText)
-                .font(.footnote)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let outcome = demo.reportOutcome {
                 Text(Self.message(for: outcome))
-                    .font(.callout.bold())
+                    .bedrockType(.title3)
+                    .foregroundStyle(Colors.text)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            reportActions
+        }
+
+        @ViewBuilder private var reportActions: some View {
             Button {
                 demo.openReport()
             } label: {
                 Text(DemoCopy.reportOpen)
+                    .primaryButtonLabel()
             }
             .buttonStyle(.borderedProminent)
             .frame(minHeight: 44)
@@ -133,6 +167,7 @@
                 demo.copyReport()
             } label: {
                 Text(DemoCopy.reportCopy)
+                    .foregroundStyle(Colors.primaryText)
             }
             .buttonStyle(.bordered)
             .frame(minHeight: 44)
@@ -175,17 +210,25 @@
                         Text(verbatim: DemoCopy.choiceName(choice)).tag(choice.equipment)
                     }
                 } label: {
-                    Text(DemoCopy.equipment).font(.headline)
+                    Text(DemoCopy.equipment)
+                        .bedrockType(.title3)
+                        .foregroundStyle(Colors.text)
                 }
                 .pickerStyle(.menu)
                 .frame(minHeight: 44)
-                Text(DemoCopy.equipmentNote).font(.footnote)
+                Text(DemoCopy.equipmentNote)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             } else if let equipment = demo.selectedEquipment {
-                Text(DemoCopy.equipment).font(.headline)
+                Text(DemoCopy.equipment)
+                    .bedrockType(.title3)
+                    .foregroundStyle(Colors.text)
                 Text(verbatim: DemoCopy.equipmentName(equipment))
+                    .foregroundStyle(Colors.text)
             }
             if let equipment = demo.selectedEquipment, demo.association == nil {
                 Text(DemoCopy.noMatch(DemoCopy.equipmentName(equipment)))
+                    .foregroundStyle(Colors.text)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -197,9 +240,13 @@
         @ViewBuilder private var playerControls: some View {
             switch demo.phase {
             case .loading:
-                ProgressView { Text(DemoCopy.loading) }
+                ProgressView {
+                    Text(DemoCopy.loading)
+                        .foregroundStyle(Colors.textMuted)
+                }
             case .unavailable, .stoppedForLink:
                 Text(demo.phase == .unavailable ? DemoCopy.unavailable : DemoCopy.linkStopped)
+                    .foregroundStyle(Colors.text)
                 Button {
                     demo.retry()
                 } label: {

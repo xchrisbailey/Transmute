@@ -6,13 +6,15 @@ struct WatchHeartRate: View {
 
     var body: some View {
         if let bpm {
-            HStack(spacing: 2) {
+            HStack(spacing: Space.s1) {
+                // Heart rate isn't an error, so the glyph takes the rose ramp, not a signal colour.
                 Image(systemName: "heart.fill")
                     .imageScale(.small)
+                    .foregroundStyle(Palette.rose500)
                 Text(verbatim: "\(Int(bpm.rounded()))")
-                    .brandNumberFont(size: 13, relativeTo: .footnote)
+                    .bedrockType(.code)
+                    .foregroundStyle(Colors.text)
             }
-            .foregroundStyle(Color.brandText(\.alert))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(WatchCopy.heartRate))
             .accessibilityValue(Text(WatchCopy.beatsPerMinute(Int(bpm.rounded()))))

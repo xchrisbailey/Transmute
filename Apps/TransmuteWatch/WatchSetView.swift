@@ -44,21 +44,21 @@ struct WatchSetView: View {
     }
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: Space.s1) {
             Text(verbatim: exercise?.name ?? "")
-                .brandFont(.label)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.callout)
+                .foregroundStyle(Colors.text)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s2) {
                 Text(position)
-                    .font(.footnote)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 WatchHeartRate(bpm: session.live.heartRate)
             }
             Spacer(minLength: 0)
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
                 ForEach(Array(dial.fields.enumerated()), id: \.element) { index, field in
                     number(field, isBig: index == 0)
                 }
@@ -73,14 +73,13 @@ struct WatchSetView: View {
                 } icon: {
                     Image(systemName: "checkmark")
                 }
+                .primaryButtonLabel()
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Color.brand(\.magic))
-            .foregroundStyle(Color.watchScreen)
             .disabled(isLuminanceReduced)
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, Space.s1)
         .focusable()
         .digitalCrownRotation(
             turn, from: range.lowerBound, through: range.upperBound, by: dial.step(for: focus, in: values),
@@ -105,25 +104,25 @@ struct WatchSetView: View {
     }
 
     /// One number with its unit underneath. The first is the screen's big number; the second
-    /// is peach. The one the crown turns is marked with an arrow, not just by colour.
+    /// is in the "now" colour. The one the crown turns is marked with an arrow, not just by colour.
     private func number(_ field: SetField, isBig: Bool) -> some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.s0) {
             Text(verbatim: dial.text(for: field, in: values))
-                .font(isBig ? .brandBigNumber : .brandNumber(size: 30, relativeTo: .title))
-                .foregroundStyle(isBig ? Color.brand(\.ink) : Color.brandText(\.now))
+                .bedrockType(isBig ? .hero.numeric : .display.numeric)
+                .foregroundStyle(isBig ? Colors.text : Colors.accentText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .fixedSize(horizontal: false, vertical: true)
                 .motionContentTransition(.numericText())
-            HStack(spacing: 2) {
+            HStack(spacing: Space.s1) {
                 if focus == field, dial.fields.count > 1 {
                     Image(systemName: "chevron.up.chevron.down")
                         .imageScale(.small)
                 }
                 Text(unit(of: field))
             }
-            .font(.caption2)
-            .foregroundStyle(Color.brandText(\.subtext))
+            .bedrockType(.caption)
+            .foregroundStyle(Colors.textMuted)
         }
         .contentShape(.rect)
         .onTapGesture { select(field) }

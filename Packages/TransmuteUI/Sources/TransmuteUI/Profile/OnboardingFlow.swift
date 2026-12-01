@@ -66,25 +66,24 @@
                 }
             }
             .frame(maxWidth: .infinity)
-            .background(Color.brand(\.base))
+            .background(Colors.bg)
             .motionAnimation(value: step)
         }
 
         private var header: some View {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 ProgressView(value: Double(position), total: Double(steps.count - 2))
-                    .tint(Color.brand(\.magic))
                     .accessibilityHidden(true)
                 if let title = step.title {
                     Text(title)
-                        .brandFont(.largeTitle)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title1)
+                        .foregroundStyle(Colors.text)
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityValue(Text(ProfileCopy.step(position, steps.count - 2)))
                         .accessibilityFocused($titleFocused)
                 }
             }
-            .padding()
+            .padding(Space.s4)
             .frame(maxWidth: 640, alignment: .leading)
         }
 
@@ -134,6 +133,7 @@
                     go(to: previous)
                 } label: {
                     Text(ProfileCopy.back)
+                        .bedrockType(.body)
                         .frame(minHeight: 44)
                 }
                 Spacer()
@@ -142,6 +142,7 @@
                         skip()
                     } label: {
                         Text(ProfileCopy.skip)
+                            .bedrockType(.body)
                             .frame(minHeight: 44)
                     }
                 }
@@ -149,13 +150,14 @@
                     go(to: next)
                 } label: {
                     Text(ProfileCopy.continueButton)
+                        .bedrockType(.body)
+                        .primaryButtonLabel()
                         .frame(minWidth: 88, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.brand(\.magic))
                 .disabled(!canContinue)
             }
-            .padding()
+            .padding(Space.s4)
             .frame(maxWidth: 640)
         }
 
@@ -224,32 +226,34 @@
     extension OnboardingFlow {
         var welcome: some View {
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: Space.s5) {
                     Image("Mark")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 96, height: 96)
                         .accessibilityHidden(true)
                     Text(verbatim: "Transmute")
-                        .brandFont(.largeTitle)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title1)
+                        .foregroundStyle(Colors.text)
                         .accessibilityAddTraits(.isHeader)
                     Text(ProfileCopy.welcome)
-                        .brandFont(.body)
+                        .bedrockType(.body)
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .foregroundStyle(Colors.textMuted)
                     notice
                     if health.isAvailable {
-                        VStack(spacing: 12) {
+                        VStack(spacing: Space.s3) {
                             Text(ProfileCopy.healthPrefill)
-                                .brandFont(.body)
-                                .foregroundStyle(Color.brand(\.ink))
+                                .bedrockType(.body)
+                                .foregroundStyle(Colors.text)
                                 .multilineTextAlignment(.center)
                             Button {
                                 Task { await prefillFromHealth() }
                             } label: {
                                 Label {
                                     Text(ProfileCopy.useHealth)
+                                        .bedrockType(.body)
+                                        .foregroundStyle(Colors.primaryText)
                                 } icon: {
                                     Image(systemName: "heart.fill")
                                 }
@@ -257,23 +261,24 @@
                             .buttonStyle(.bordered)
                             if let healthResult {
                                 Text(healthResult)
-                                    .brandFont(.label)
-                                    .foregroundStyle(Color.brandText(\.subtext))
+                                    .bedrockType(.caption)
+                                    .foregroundStyle(Colors.textMuted)
                             }
                         }
-                        .padding()
-                        .background(Color.brand(\.mantle), in: .rect(cornerRadius: 16))
+                        .padding(Space.s4)
+                        .cardSurface()
                     }
                     Button {
                         go(to: .body)
                     } label: {
                         Text(ProfileCopy.getStarted)
+                            .bedrockType(.body)
+                            .primaryButtonLabel()
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(Color.brand(\.magic))
                 }
-                .padding(24)
+                .padding(Space.s6)
                 .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
             }
@@ -281,41 +286,44 @@
 
         var ready: some View {
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: Space.s5) {
                     Image("Mark")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 72, height: 72)
                         .accessibilityHidden(true)
                     Text(ProfileCopy.readyTitle)
-                        .brandFont(.largeTitle)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title1)
+                        .foregroundStyle(Colors.text)
                         .accessibilityAddTraits(.isHeader)
                     Text(ProfileCopy.readyBody)
-                        .brandFont(.body)
+                        .bedrockType(.body)
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .foregroundStyle(Colors.textMuted)
                     Button {
                         finish(brewNow: true)
                     } label: {
                         Text(Copy.brewPlan)
+                            .bedrockType(.body)
+                            .primaryButtonLabel()
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(Color.brand(\.magic))
                     Button {
                         finish(brewNow: false)
                     } label: {
                         Text(ProfileCopy.later)
+                            .bedrockType(.body)
                     }
                     Button {
                         go(to: previous)
                     } label: {
                         Text(ProfileCopy.back)
+                            .bedrockType(.body)
                     }
                     .buttonStyle(.borderless)
                 }
-                .padding(24)
+                .padding(Space.s6)
                 .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
             }
@@ -325,5 +333,6 @@
     #Preview {
         OnboardingFlow { _, _ in }
             .modelContainer(SampleData.emptyPreviewContainer())
+            .bedrockRoot()
     }
 #endif

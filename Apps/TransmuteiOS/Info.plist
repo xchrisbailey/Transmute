@@ -42,6 +42,7 @@
 		<string>GeistMono-Medium.otf</string>
 		<string>GeistMono-SemiBold.otf</string>
 		<string>GeistMono-Bold.otf</string>
+		<string>GeistMono-ExtraBold.otf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
@@ -50,7 +51,7 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>BrandBase</string>
+		<string>LaunchBackground</string>
 	</dict>
 </dict>
 </plist>

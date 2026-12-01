@@ -28,18 +28,20 @@ public struct ProgressScreen: View {
         ScrollView {
             if workouts.isEmpty && (profile.bodyweights ?? []).isEmpty {
                 Text(ProgressCopy.empty)
-                    .brandFont(.body)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.textMuted)
                     .multilineTextAlignment(.center)
-                    .padding(40)
+                    .padding(Space.s10)
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 16, alignment: .top)], spacing: 16) {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 320), spacing: Space.s4, alignment: .top)], spacing: Space.s4
+                ) {
                     cards
                 }
-                .padding()
+                .padding(Space.s4)
             }
         }
-        .background(Color.brand(\.base))
+        .background(Colors.bg)
         .navigationTitle(Text(ProgressCopy.title))
     }
 
@@ -72,16 +74,16 @@ struct ProgressCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s3) {
             Text(title)
-                .brandFont(.exerciseTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
                 .accessibilityAddTraits(.isHeader)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color.brand(\.mantle), in: .rect(cornerRadius: 16))
+        .padding(Space.s4)
+        .cardSurface()
     }
 }
 
@@ -96,20 +98,21 @@ struct FiguresCard: View {
     var body: some View {
         ProgressCard(title: ProgressCopy.thisWeek) {
             if streak > 0 {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Label {
                         Text(Copy.streak(weeks: streak))
+                            .foregroundStyle(Colors.accentText)
                     } icon: {
                         Image(systemName: "flame.fill")
+                            .foregroundStyle(Colors.accent)
                     }
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.now))
+                    .bedrockType(.caption)
                     Text(ProgressCopy.streakHelp)
-                        .font(.caption)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .topLeading)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .topLeading)], spacing: Space.s3) {
                 if let sessions {
                     figure(
                         ProgressCopy.sessions,
@@ -135,18 +138,18 @@ struct FiguresCard: View {
     private func figure(_ label: LocalizedStringResource, _ value: String, note: LocalizedStringResource? = nil)
         -> some View
     {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(label)
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
                 .lineLimit(2)
             Text(verbatim: value)
-                .brandNumberFont(size: 22, relativeTo: .title2)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title2.numeric)
+                .foregroundStyle(Colors.text)
             if let note {
                 Text(note)
-                    .font(.caption)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
         .accessibilityElement(children: .combine)

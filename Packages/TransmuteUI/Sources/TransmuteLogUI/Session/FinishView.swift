@@ -22,8 +22,8 @@ struct FinishView: View {
         BrandList {
             Section {
                 Text(headline)
-                    .brandFont(.largeTitle)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.title1)
+                    .foregroundStyle(Colors.text)
                     .accessibilityAddTraits(.isHeader)
                     .listRowBackground(Color.clear)
             }
@@ -43,6 +43,8 @@ struct FinishView: View {
                     }
                 } header: {
                     Text(LogCopy.turnedToGold)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             switch healthStatus {
@@ -52,27 +54,29 @@ struct FinishView: View {
                 } icon: {
                     Image(systemName: "heart.fill")
                 }
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.textMuted)
             case .failed:
                 Text(LogCopy.healthFailed)
-                    .foregroundStyle(Color.brandText(\.alert))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.dangerText)
             case .idle, .saving:
                 EmptyView()
             }
         }
         .navigationBarBackButtonHidden()
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             Button {
                 Task { await save() }
             } label: {
                 Text(LogCopy.save)
-                    .brandFont(.exerciseTitle)
+                    .bedrockType(.title3)
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color.brand(\.magic))
+            .buttonStyle(.glassProminent)
             .disabled(healthStatus == .saving)
-            .padding()
+            .padding(Space.s4)
         }
     }
 
@@ -90,11 +94,12 @@ struct FinishView: View {
     private func figure(_ label: LocalizedStringResource, _ value: String) -> some View {
         LabeledContent {
             Text(verbatim: value)
-                .brandNumberFont(size: 22, relativeTo: .title2)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title2.numeric)
+                .foregroundStyle(Colors.text)
         } label: {
             Text(label)
-                .brandFont(.body)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
         }
     }
 
@@ -124,14 +129,16 @@ private struct GoldRow: View {
         let name = ExerciseLibrary.bundled.exercise(id: record.exerciseID)?.name ?? record.exerciseID
         LabeledContent {
             Text(verbatim: RecordFormat.value(record.mark, units: units))
-                .brandNumberFont(size: 17)
-                .foregroundStyle(Color.brandText(\.gold))
+                .bedrockType(.title3.numeric)
+                .foregroundStyle(Colors.rewardText)
         } label: {
             Label {
                 Text(verbatim: "\(name) · \(String(localized: RecordFormat.label(record.mark, units: units)))")
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             } icon: {
                 Image(systemName: "medal.fill")
-                    .foregroundStyle(Color.brand(\.gold))
+                    .foregroundStyle(Colors.reward)
             }
         }
         .accessibilityElement(children: .ignore)

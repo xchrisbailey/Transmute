@@ -13,7 +13,7 @@ struct SessionBar: View {
     let onFinish: () -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Space.s3) {
             if let end = workout.restEndsAt, end > .now {
                 RestTimer(workout: workout, end: end)
             } else if let current, let exerciseName {
@@ -22,8 +22,8 @@ struct SessionBar: View {
                         verbatim:
                             "\(exerciseName) · \(String(localized: LogCopy.setOf(current.order + 1, of: current.exercise?.orderedSets.count ?? 1)))"
                     )
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if offersRest, let rest = WorkoutSession.restToStart(in: workout) {
                         startRestButton(rest)
@@ -31,8 +31,8 @@ struct SessionBar: View {
                 }
             } else {
                 Text(LogCopy.allLogged)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if current != nil {
@@ -42,25 +42,31 @@ struct SessionBar: View {
                     } icon: {
                         Image(systemName: "checkmark")
                     }
-                    .brandFont(.exerciseTitle)
+                    .bedrockType(.title3)
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.brand(\.magic))
                 .accessibilityInputLabels([Text(LogCopy.logSetVoiceControl), Text(Copy.logSet)])
             } else {
                 Button(action: onFinish) {
                     Text(LogCopy.finish)
-                        .brandFont(.exerciseTitle)
+                        .bedrockType(.title3)
+                        .primaryButtonLabel()
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.brand(\.magic))
                 .accessibilityInputLabels([Text(LogCopy.finishVoiceControl), Text(LogCopy.finish)])
             }
         }
-        .padding()
-        .background(.bar)
+        .padding(Space.s4)
+        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .padding(.horizontal, Space.s4)
+        #if os(macOS)
+            // The Mac shows the session in a sheet, which has no bottom safe area to lift the
+            // panel off its edge.
+            .padding(.bottom, Space.s4)
+        #endif
     }
 
     private func startRestButton(_ seconds: TimeInterval) -> some View {
@@ -72,7 +78,7 @@ struct SessionBar: View {
             } icon: {
                 Image(systemName: "timer")
             }
-            .brandFont(.label)
+            .bedrockType(.callout)
             .frame(minHeight: 44)
         }
         .buttonStyle(.borderless)
@@ -85,23 +91,23 @@ struct RestTimer: View {
     let end: Date
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.s3) {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let remaining = max(0, end.timeIntervalSince(context.date))
                 let total = max(workout.restSeconds ?? remaining, 1)
-                HStack(spacing: 10) {
+                HStack(spacing: Space.s3) {
                     ZStack {
-                        Circle().stroke(Color.brand(\.surface1), lineWidth: 5)
+                        Circle().stroke(Colors.border, lineWidth: 5)
                         Circle()
                             .trim(from: 0, to: remaining / total)
-                            .stroke(Color.brand(\.now), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .stroke(Colors.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }
                     .frame(width: 36, height: 36)
                     .accessibilityHidden(true)
                     Text(Copy.rest(Units.clock(seconds: remaining.rounded(.up))))
-                        .brandNumberFont(size: 24, relativeTo: .title2)
-                        .foregroundStyle(Color.brandText(\.now))
+                        .bedrockType(.title2.numeric)
+                        .foregroundStyle(Colors.accentText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .fixedSize(horizontal: true, vertical: false)
@@ -127,7 +133,7 @@ struct RestTimer: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: "\(symbol).circle")
-                .font(.title2)
+                .bedrockType(.title2)
                 .frame(width: 44, height: 44)
         }
         .buttonStyle(.borderless)
@@ -154,23 +160,23 @@ struct TimedSet: View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text(phase.isWork ? LogCopy.work : LogCopy.intervalRest)
-                            .brandFont(.label)
-                            .foregroundStyle(phase.isWork ? Color.brandText(\.now) : Color.brandText(\.subtext))
+                            .bedrockType(.caption)
+                            .foregroundStyle(phase.isWork ? Colors.accentText : Colors.textMuted)
                         if rounds > 1 {
                             Text(LogCopy.round(phase.round, of: rounds))
-                                .brandFont(.label)
-                                .foregroundStyle(Color.brandText(\.subtext))
+                                .bedrockType(.caption)
+                                .foregroundStyle(Colors.textMuted)
                         }
                     }
                     Spacer()
                     Text(verbatim: Units.clock(seconds: phase.remaining.rounded(.up)))
-                        .brandNumberFont(size: 34, relativeTo: .largeTitle)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.display.numeric)
+                        .foregroundStyle(Colors.text)
                     Button {
                         self.startedAt = nil
                     } label: {
                         Image(systemName: "stop.circle.fill")
-                            .font(.title)
+                            .bedrockType(.title1)
                             .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.borderless)
@@ -191,9 +197,11 @@ struct TimedSet: View {
             } label: {
                 Label {
                     Text(LogCopy.start)
+                        .bedrockType(.body)
                 } icon: {
                     Image(systemName: "timer")
                 }
+                .foregroundStyle(Colors.primaryText)
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.bordered)

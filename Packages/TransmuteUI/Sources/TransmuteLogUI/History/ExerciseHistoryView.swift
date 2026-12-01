@@ -29,18 +29,21 @@ struct ExerciseHistoryView: View {
                             x: .value(Text(LogCopy.duration), point.date),
                             y: .value(Text(HistoryCopy.estimatedMaxTrend), units.displayWeight(kg: point.kg))
                         )
-                        .foregroundStyle(Color.brand(\.magic))
+                        .foregroundStyle(ChartSeries.main)
                         PointMark(
                             x: .value(Text(LogCopy.duration), point.date),
                             y: .value(Text(HistoryCopy.estimatedMaxTrend), units.displayWeight(kg: point.kg))
                         )
-                        .foregroundStyle(Color.brand(\.magic))
+                        .foregroundStyle(ChartSeries.main)
                     }
-                    .chartYAxisLabel(units.weightSymbol)
+                    .chartYAxisLabel { ChartAxisTitle(text: units.weightSymbol) }
                     .chartYScale(domain: .automatic(includesZero: false))
+                    .chartAxes()
                     .frame(height: 180)
                 } header: {
                     Text(HistoryCopy.estimatedMaxTrend)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             ForEach(entries) { entry in
@@ -51,6 +54,8 @@ struct ExerciseHistoryView: View {
                     }
                 } header: {
                     Text(verbatim: entry.workout.startedAt.formatted(.dateTime.weekday().day().month().year()))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
         }

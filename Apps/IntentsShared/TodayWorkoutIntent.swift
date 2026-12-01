@@ -23,35 +23,41 @@ struct TodayWorkoutIntent: AppIntent {
     }
 }
 
-/// The answer drawn under Siri's words: the day, the lift in figures, and the week. System
-/// fonts, since a snippet is drawn outside the app.
+/// The answer drawn under Siri's words: the day, the lift in figures, and the week.
 struct TodaySnippet: View {
     let glance: TodayGlance
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: ShortcutCopy.title(glance))
-                    .font(.headline)
+                    .bedrockType(.title3)
+                    .foregroundStyle(Colors.text)
                 Spacer()
                 if let status = ShortcutCopy.status(glance) {
                     Text(status)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .bedrockType(.callout)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             if let lift = glance.nextLift, !glance.isDone {
+                // Words and figures on one line: the words stay in the sans, with its
+                // figures set to a fixed width.
                 Text(verbatim: lift.text)
-                    .font(.subheadline.monospacedDigit())
+                    .bedrockType(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(Colors.text)
             }
             if let week = ShortcutCopy.weekFigure(glance.week) {
                 Text(verbatim: week)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
+        // Drawn outside the app's scenes, so it needs its own root.
+        .bedrockRoot()
     }
 }
 

@@ -81,6 +81,8 @@ public struct HistoryView: View {
                     }
                 } header: {
                     Text(HistoryCopy.weekOf(week.start.formatted(.dateTime.month(.abbreviated).day())))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
         }
@@ -89,21 +91,25 @@ public struct HistoryView: View {
                 if workouts.contains(where: { $0.endedAt != nil }) {
                     ContentUnavailableView {
                         Text(HistoryCopy.noMatches)
+                            .bedrockType(.title2)
+                            .foregroundStyle(Colors.text)
                     } actions: {
                         Button {
                             filter = WorkoutLog.Filter()
                             range = .any
                         } label: {
                             Text(HistoryCopy.clearFilters)
+                                .bedrockType(.body)
                         }
                     }
                 } else {
                     ContentUnavailableView {
                         Image(systemName: "flask")
-                            .foregroundStyle(Color.brand(\.magic))
+                            .foregroundStyle(Colors.accent)
                     } description: {
                         Text(Copy.emptyLog)
-                            .brandFont(.body)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.textMuted)
                     }
                 }
             }
@@ -171,23 +177,23 @@ struct WorkoutRow: View {
     var body: some View {
         let summary = WorkoutSummary(workout)
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 Text(workout.startedAt, format: .dateTime.weekday(.wide).day().month())
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 if showsTitle {
                     Text(verbatim: workout.title)
-                        .brandFont(.exerciseTitle)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title3)
+                        .foregroundStyle(Colors.text)
                 }
                 Text(verbatim: line(summary))
-                    .brandNumberFont(size: 15)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout.numeric)
+                    .foregroundStyle(Colors.textMuted)
             }
             Spacer()
             if hasGold {
                 Image(systemName: "medal.fill")
-                    .foregroundStyle(Color.brand(\.gold))
+                    .foregroundStyle(Colors.reward)
                     .accessibilityLabel(Text(LogCopy.turnedToGold))
             }
         }

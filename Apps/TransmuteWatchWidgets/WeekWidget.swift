@@ -8,6 +8,7 @@ struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: TodayGlance.watchWeekWidgetKind, provider: TodayProvider()) { entry in
             WeekWidgetView(glance: entry.glance)
+                .bedrockRoot()
         }
         .configurationDisplayName(Text(GlanceCopy.thisWeek))
         .description(Text(GlanceCopy.weekDescription))
@@ -21,7 +22,7 @@ struct WeekWidgetView: View {
 
     var body: some View {
         content
-            .containerBackground(for: .widget) { Color.watchScreen }
+            .containerBackground(for: .widget) { Colors.bg }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spoken))
     }
@@ -51,10 +52,10 @@ struct CircularWeek: View {
                 EmptyView()
             } currentValueLabel: {
                 Text(verbatim: GlanceCopy.figure(glance.week))
-                    .font(.brandNumber(size: 14, relativeTo: .caption))
+                    .bedrockType(.callout.numeric)
             }
             .gaugeStyle(.accessoryCircularCapacity)
-            .tint(Color.brand(\.done))
+            .tint(Colors.success)
             .widgetAccentable()
         } else {
             WidgetMark()
@@ -66,23 +67,23 @@ struct RectangularWeek: View {
     let glance: TodayGlance
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(GlanceCopy.thisWeek)
-                .font(.headline)
-                .foregroundStyle(Color.brand(\.magic))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.primaryText)
                 .widgetAccentable()
             if glance.week.planned > 0 {
-                HStack(spacing: 6) {
+                HStack(spacing: Space.s2) {
                     Text(verbatim: GlanceCopy.figure(glance.week))
-                        .font(.brandNumber(size: 17, relativeTo: .body))
+                        .bedrockType(.title3.numeric)
                     WeekPills(week: glance.week, height: 6)
                 }
             } else {
                 Text(GlanceCopy.nothingThisWeek)
-                    .font(.body)
+                    .bedrockType(.body)
             }
             if glance.streakWeeks > 0 {
-                StreakLabel(weeks: glance.streakWeeks, size: 15)
+                StreakLabel(weeks: glance.streakWeeks, style: .body)
             }
         }
         .lineLimit(1)

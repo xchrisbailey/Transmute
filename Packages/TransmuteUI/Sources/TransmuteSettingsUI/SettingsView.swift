@@ -51,7 +51,7 @@ public struct SettingsView: View {
                 ForEach(SettingsPane.allCases) { pane in
                     Tab {
                         NavigationStack {
-                            Form {
+                            BrandForm {
                                 SettingsPaneSections(pane: pane, profile: profile, service: service)
                             }
                             .formStyle(.grouped)
@@ -67,7 +67,7 @@ public struct SettingsView: View {
             }
             .frame(width: 600, height: 560)
         #else
-            Form {
+            BrandForm {
                 ForEach(SettingsPane.allCases) { pane in
                     SettingsPaneSections(pane: pane, profile: profile, service: service)
                 }
@@ -96,7 +96,8 @@ struct SettingsPaneSections: View {
             } else {
                 Section {
                     Text(SettingsScreenCopy.needsProfile)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             ReminderSettingsSection()
@@ -129,11 +130,12 @@ struct StatusRow: View {
             }
         }
 
+        /// The symbol's colour. The words beside it stay neutral, so this is a fill colour.
         var color: Color {
             switch self {
-            case .good: Color.brandText(\.done)
-            case .off, .waiting: Color.brandText(\.subtext)
-            case .problem: Color.brandText(\.alert)
+            case .good: Colors.success
+            case .off, .waiting: Colors.textMuted
+            case .problem: Colors.danger
             }
         }
     }
@@ -145,13 +147,15 @@ struct StatusRow: View {
 
     var body: some View {
         Label {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 if let title {
                     Text(title)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Text(text)
-                    .foregroundStyle(title == nil ? Color.brand(\.ink) : Color.brandText(\.subtext))
+                    .bedrockType(title == nil ? .body : .callout)
+                    .foregroundStyle(title == nil ? Colors.text : Colors.textMuted)
             }
             .fixedSize(horizontal: false, vertical: true)
         } icon: {
@@ -194,6 +198,7 @@ private struct SettingsPickerStyle: ViewModifier {
         SettingsView(profile: fixture.profile, service: PreviewIntelligenceService())
     }
     .modelContainer(fixture.container)
+    .bedrockRoot()
 }
 
 #Preview("No profile yet") {
@@ -201,4 +206,5 @@ private struct SettingsPickerStyle: ViewModifier {
         SettingsView(profile: nil, service: PreviewIntelligenceService())
     }
     .modelContainer(SampleData.emptyPreviewContainer())
+    .bedrockRoot()
 }

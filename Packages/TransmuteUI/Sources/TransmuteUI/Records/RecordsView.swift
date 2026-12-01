@@ -33,14 +33,16 @@ public struct RecordsView: View {
                     let gold = RecordBoard.gold(records, since: since)
                     if gold.isEmpty {
                         Text(RecordCopy.noGoldThisBlock)
-                            .brandFont(.body)
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.textMuted)
                     }
                     ForEach(gold, id: \.first?.persistentModelID) { group in
                         GoldRow(records: group, exercise: name(of: group.first?.exerciseID ?? ""), units: units)
                     }
                 } header: {
                     Text(RecordCopy.goldThisBlock)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             ForEach(exercises, id: \.self) { exerciseID in
@@ -50,6 +52,8 @@ public struct RecordsView: View {
                     }
                 } header: {
                     Text(verbatim: name(of: exerciseID))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
         }
@@ -58,11 +62,16 @@ public struct RecordsView: View {
                 ContentUnavailableView {
                     Label {
                         Text(RecordCopy.title)
+                            .bedrockType(.title2)
+                            .foregroundStyle(Colors.text)
                     } icon: {
                         Image(systemName: "medal")
+                            .foregroundStyle(Colors.accent)
                     }
                 } description: {
                     Text(RecordCopy.empty)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
         }
@@ -77,33 +86,35 @@ private struct GoldRow: View {
 
     var body: some View {
         if let headline = records.first {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
                 Image(systemName: "medal.fill")
-                    .foregroundStyle(Color.brand(\.gold))
+                    .foregroundStyle(Colors.reward)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Text(verbatim: exercise)
-                        .brandFont(.body)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                     HStack(alignment: .firstTextBaseline) {
                         Text(RecordFormat.label(headline.mark, units: units))
-                            .brandFont(.label)
+                            .bedrockType(.callout)
+                            .foregroundStyle(Colors.text)
                         Text(verbatim: RecordFormat.value(headline.mark, units: units))
-                            .brandNumberFont(size: 15)
-                            .foregroundStyle(Color.brandText(\.gold))
+                            .bedrockType(.callout.numeric)
+                            .foregroundStyle(Colors.rewardText)
                     }
                     if records.count > 1 {
                         let others = records.dropFirst().map {
                             String(localized: RecordFormat.label($0.mark, units: units))
                         }
                         Text(RecordCopy.also(others.formatted(.list(type: .and))))
-                            .brandFont(.label)
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.callout)
+                            .foregroundStyle(Colors.textMuted)
                     }
                 }
                 Spacer(minLength: 0)
                 Text(headline.date, format: .dateTime.day().month())
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             .frame(minHeight: 44)
             .accessibilityElement(children: .ignore)
@@ -120,13 +131,15 @@ private struct BestRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(RecordFormat.label(record.mark, units: units))
-                .brandFont(.body)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             Spacer()
             Text(verbatim: RecordFormat.value(record.mark, units: units))
-                .brandNumberFont(size: 17)
+                .bedrockType(.title3.numeric)
+                .foregroundStyle(Colors.text)
             Text(record.date, format: .dateTime.day().month().year())
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
@@ -140,4 +153,5 @@ private struct BestRow: View {
         RecordsView(since: .now.addingTimeInterval(-14 * 86_400), units: Units(all: .metric))
     }
     .modelContainer(container)
+    .bedrockRoot()
 }

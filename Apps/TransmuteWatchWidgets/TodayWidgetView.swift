@@ -9,7 +9,7 @@ struct TodayWidgetView: View {
 
     var body: some View {
         content
-            .containerBackground(for: .widget) { Color.watchScreen }
+            .containerBackground(for: .widget) { Colors.bg }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: GlanceCopy.spoken(glance)))
     }
@@ -49,20 +49,20 @@ struct RectangularGlance: View {
 
     var body: some View {
         if let lift = glance.nextLift {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.s0) {
                 title
                 Text(verbatim: lift.name)
-                    .font(.body)
+                    .bedrockType(.body)
                 if let detail = lift.detail {
                     Text(verbatim: detail)
-                        .font(.brandNumber(size: 15, relativeTo: .body))
+                        .bedrockType(.body.numeric)
                 }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s2) {
                 WidgetMark()
                     .frame(maxHeight: 36)
                 title
@@ -74,15 +74,15 @@ struct RectangularGlance: View {
     }
 
     private var title: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Space.s1) {
             Text(GlanceCopy.title(glance))
             if glance.isDone {
                 Image(systemName: "checkmark")
                     .imageScale(.small)
             }
         }
-        .font(.headline)
-        .foregroundStyle(Color.brand(\.magic))
+        .bedrockType(.body)
+        .foregroundStyle(Colors.primaryText)
         .widgetAccentable()
     }
 }

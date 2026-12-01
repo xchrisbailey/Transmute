@@ -95,7 +95,7 @@ Install the **TestFlight** app on your iPhone and your Mac and sign in with the 
 Xcode Cloud clones the repo, runs `ci_scripts/ci_post_clone.sh` (which installs XcodeGen, generates the project and writes the signing settings), archives, signs with cloud-managed certificates and uploads to TestFlight. The Developer Program includes 25 compute hours a month.
 
 1. With `Transmute.xcodeproj` open from step 3, choose the **TransmuteiOS** scheme, then **Product** → **Xcode Cloud** → **Create Workflow…**.
-2. Select the **Transmute** app, then **Next**. Xcode asks to connect to GitHub: **Grant Access**, sign in, and install the Xcode Cloud GitHub app on `xchrisbailey/Transmute` only.
+2. Select the **Transmute** app, then **Next**. Xcode asks to connect to GitHub: **Grant Access**, sign in, and install the Xcode Cloud GitHub app on `xchrisbailey/Transmute` and `xchrisbailey/bedrock` only.
 3. Edit the default workflow before saving it:
    - **General**: name it `TestFlight`.
    - **Environment**: Xcode **27** (latest release), macOS latest. Under **Environment Variables** add `TRANSMUTE_TEAM_ID` with your Team ID. Leave **Secret** off; it isn't one.
@@ -103,6 +103,8 @@ Xcode Cloud clones the repo, runs `ci_scripts/ci_post_clone.sh` (which installs 
    - **Actions**: delete any Build or Test actions. Add **Archive** for **iOS** with scheme `TransmuteiOS`, deployment preparation **TestFlight (Internal Testing Only)**. Add another **Archive** for **macOS** with scheme `TransmuteMac`, same deployment preparation.
    - **Post-Actions**: add **TestFlight Internal Testing** for each archive, group `srcery`.
 4. **Save**. Xcode offers to start a build; skip that, because no tag exists yet.
+
+TransmuteUI depends on Bedrock, the design system, from the private repository `xchrisbailey/bedrock`. Xcode Cloud needs access to it to resolve packages: if Xcode Cloud was connected before Bedrock arrived, open App Store Connect → **Xcode Cloud** → **Settings** → **Repositories**, choose **Grant Access** next to `bedrock`, and add `xchrisbailey/bedrock` to the Xcode Cloud GitHub app's repositories on GitHub (**Settings** → **Applications** → **Xcode Cloud** → **Configure**).
 
 The project file isn't committed; the post-clone script generates it. If the workflow editor refuses to save because it can't find `TransmuteiOS` or `TransmuteMac` in the repository, reply in the thread with the exact message and we'll switch approach.
 
@@ -122,6 +124,7 @@ For later builds, bump `MARKETING_VERSION` in `project.yml` when the version sho
 | Symptom | Likely cause |
 |---|---|
 | Post-clone fails with `set TRANSMUTE_TEAM_ID` | The environment variable from step 7 is missing or misspelled. |
+| Resolving packages fails naming `bedrock` | Xcode Cloud has no access to `xchrisbailey/bedrock` (step 7). |
 | Signing fails naming a capability or App Group | The App ID in step 2 is missing that capability, or it isn't configured with the group or container. |
 | `ITMS-90xxx` about an invalid bundle or missing icon | Upload validation. The log names the target; the iOS, Mac and watch icons all come from the Icon Composer file `Apps/Shared/AppIcon.icon`. |
 | TestFlight build runs but nothing syncs | The Production CloudKit schema wasn't deployed (step 4), or is behind the models. |

@@ -88,7 +88,7 @@ struct LogTableRow: Identifiable {
                 columns
             }
             .scrollContentBackground(.hidden)
-            .background(Color.brand(\.base))
+            .background(Colors.bg)
             .contextMenu(forSelectionType: LogTableRow.ID.self) { ids in
                 if let workout = rows.first(where: { ids.contains($0.id) })?.workout {
                     Button(role: .destructive) {
@@ -157,25 +157,27 @@ struct LogTableRow: Identifiable {
         private var columns: some TableColumnContent<LogTableRow, KeyPathComparator<LogTableRow>> {
             TableColumn(Text(HistoryCopy.columnDate), value: \.date) { row in
                 Text(row.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
+                    .bedrockType(.callout)
             }
             .width(min: 124, ideal: 146)
             TableColumn(Text(HistoryCopy.columnWorkout), value: \.title) { row in
                 Text(verbatim: row.title)
+                    .bedrockType(.callout)
             }
             .width(min: 120, ideal: 200)
             TableColumn(Text(HistoryCopy.columnDuration), value: \.duration) { row in
                 Text(verbatim: Units.clock(seconds: row.duration))
-                    .brandNumberFont(size: 13)
+                    .bedrockType(.code)
             }
             .width(min: 64, ideal: 72)
             TableColumn(Text(HistoryCopy.columnSets), value: \.sets) { row in
                 Text(verbatim: row.sets.formatted())
-                    .brandNumberFont(size: 13)
+                    .bedrockType(.code)
             }
             .width(min: 40, ideal: 48)
             TableColumn(Text(HistoryCopy.columnVolume), value: \.volumeKg) { row in
                 Text(verbatim: row.volumeKg > 0 ? units.formatWeight(kg: row.volumeKg) : "–")
-                    .brandNumberFont(size: 13)
+                    .bedrockType(.code)
             }
             .width(min: 84, ideal: 108)
             TableColumn(Text(HistoryCopy.columnRecords), value: \.records) { row in
@@ -205,21 +207,25 @@ struct LogTableRow: Identifiable {
             if workouts.contains(where: { $0.endedAt != nil }) {
                 ContentUnavailableView {
                     Text(HistoryCopy.noMatches)
+                        .bedrockType(.title2)
+                        .foregroundStyle(Colors.text)
                 } actions: {
                     Button {
                         filter = WorkoutLog.Filter()
                         range = .any
                     } label: {
                         Text(HistoryCopy.clearFilters)
+                            .bedrockType(.body)
                     }
                 }
             } else {
                 ContentUnavailableView {
                     Image(systemName: "flask")
-                        .foregroundStyle(Color.brand(\.magic))
+                        .foregroundStyle(Colors.accent)
                 } description: {
                     Text(Copy.emptyLog)
-                        .brandFont(.body)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
         }
@@ -233,13 +239,14 @@ struct LogTableRow: Identifiable {
             } else {
                 ContentUnavailableView {
                     Image(systemName: "list.bullet.rectangle")
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .foregroundStyle(Colors.textMuted)
                 } description: {
                     Text(HistoryCopy.noSelection)
-                        .brandFont(.body)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.brand(\.base))
+                .background(Colors.bg)
             }
         }
 
@@ -261,16 +268,16 @@ struct LogTableRow: Identifiable {
         var body: some View {
             Group {
                 if records > 0 {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Space.s1) {
                         Image(systemName: "medal.fill")
-                            .foregroundStyle(Color.brand(\.gold))
+                            .foregroundStyle(Colors.reward)
                         Text(verbatim: records.formatted())
-                            .brandNumberFont(size: 13)
+                            .bedrockType(.code)
                     }
                 } else {
                     Text(verbatim: "–")
-                        .brandNumberFont(size: 13)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.code)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             .accessibilityElement(children: .ignore)

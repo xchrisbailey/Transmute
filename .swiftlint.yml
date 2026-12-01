@@ -31,3 +31,57 @@ custom_rules:
     included: 'Packages/[^/]+/Tests/.*\.swift'
     message: "use makeTestContainer() from TransmuteTestSupport: it turns autosave off, whose timer traps when a container is released on another thread"
     severity: error
+
+  # Bedrock's design rules (AGENTS.md, Part B) for app code. Each rule's must-fail and must-pass
+  # samples are in docs/specs/bedrock-design-system.md, Testing Decisions > The check gate.
+  # Comments and strings are skipped so prose can name what the rules forbid.
+  bedrock_raw_color:
+    name: "Bedrock colours only"
+    regex: '\b(?:UI|NS)?Color\(\s*(?:\.(?:sRGB|sRGBLinear|displayP3)\s*,\s*)?(?:red|white|hue|hex|srgbRed|displayP3Red)\s*:'
+    included: '/(?:Apps|Packages/[^/]+/Sources)/.+\.swift$'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "use a Bedrock token (Colors.*, or Palette.* for charts and illustration), not a raw colour value"
+    severity: error
+  bedrock_system_color:
+    name: "No system colours"
+    regex: '(?:\b(?:UI|NS)?Color\.|(?<![\w)\]])\.)(?:red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|white|black|gray)\b'
+    included: '/(?:Apps|Packages/[^/]+/Sources)/.+\.swift$'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "use a Bedrock token (Colors.*), Color.clear, or a hierarchical style (.primary, .secondary), not a system colour"
+    severity: error
+  bedrock_literal_font_size:
+    name: "No literal font sizes"
+    regex: '\.system\(\s*size\s*:|\b(?:UI|NS)Font\.systemFont\(\s*ofSize\s*:'
+    included: '/(?:Apps|Packages/[^/]+/Sources)/.+\.swift$'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "use .bedrockType(_:) or Font.bedrock(_:fontSet:bold:), which scale with Dynamic Type"
+    severity: error
+  bedrock_custom_font:
+    name: "Fonts come from the font set"
+    regex: '\bFont\.custom\(|\.font\(\s*\.custom\('
+    included: '/(?:Apps|Packages/[^/]+/Sources)/.+\.swift$'
+    excluded: '/DesignSystem/'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "use .bedrockType(_:) or Font.bedrock(_:fontSet:bold:); only DesignSystem may name a font face"
+    severity: error
+  bedrock_literal_spacing:
+    name: "Space and Radius only"
+    regex: '(?:\.(?:padding|contentMargins|safeAreaPadding|cornerRadius|lineSpacing)\(\s*(?:\.\w+\s*,\s*|\[[^\]]*\]\s*,\s*)?|\b(?:spacing|horizontalSpacing|verticalSpacing|cornerRadius)\s*:\s*|EdgeInsets\([^)]*?\b(?:top|leading|bottom|trailing)\s*:\s*)-?(?!0(?:\.0+)?\b)\d'
+    included: '/(?:Apps|Packages/[^/]+/Sources)/.+\.swift$'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "use Space.* for paddings, spacings and insets, and Radius.* for corner radii"
+    severity: error
+  bedrock_named_spacing_literal:
+    name: "Named spacings use Space and Radius"
+    regex: '\b(?:let|var)\s+\w*(?i:spacing|padding|inset|margin|radius|gap)\w*\s*(?::\s*[\w.]+\s*)?=\s*-?(?!0(?:\.0+)?\b)\d'
+    included: '/(?:Apps|Packages/[^/]+/Sources)/.+\.swift$'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "a named spacing, padding, inset or radius holds a Space.* or Radius.* value; fixed frame sizes are fine"
+    severity: error
+  bedrock_old_brand_layer:
+    name: "The old brand layer is gone"
+    regex: '\b(?:BrandPalette|BrandColor|BrandTextStyle|GeistWeight|watchScreen|watchPlatter|brandBigNumber)\b|\.brand(?:Text|Number)?\(|\bbrand(?:Number)?Font\('
+    included: '/(?:Apps|Packages/[^/]+/Sources)/.+\.swift$'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Transmute's own palette and type scale were replaced by Bedrock; see docs/specs/bedrock-design-system.md for the mapping"
+    severity: error

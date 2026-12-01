@@ -32,7 +32,7 @@ public struct BrewPlanView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: Space.s5) {
                 switch session.state {
                 case .idle, .failed:
                     start
@@ -43,11 +43,11 @@ public struct BrewPlanView: View {
                     previewActions
                 }
             }
-            .padding()
+            .padding(Space.s4)
             .frame(maxWidth: 680, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .background(Color.brand(\.base))
+        .background(Colors.bg)
         .navigationTitle(Text(Copy.brewPlan))
         .task { await status.watch() }
         .alert(Text(Copy.savePlanError), isPresented: $saveFailed) {}
@@ -55,10 +55,10 @@ public struct BrewPlanView: View {
     }
 
     private var start: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.s4) {
             Text(BrewCopy.intro)
-                .brandFont(.body)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             profileSummary
             IntelligenceNotice(availability: status.availability)
             if case .failed(let error) = session.state {
@@ -67,52 +67,53 @@ public struct BrewPlanView: View {
                 } icon: {
                     Image(systemName: "exclamationmark.triangle")
                 }
-                .brandFont(.body)
-                .foregroundStyle(Color.brandText(\.alert))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.dangerText)
             }
             Button {
                 Task { await brew() }
             } label: {
                 Text(Copy.brewPlan)
+                    .bedrockType(.body)
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Color.brand(\.magic))
             .disabled(!status.availability.canGenerate)
             if !activePlans.isEmpty {
                 Text(BrewCopy.replacesActive)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             Text(BrewCopy.disclaimer)
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 
     private var profileSummary: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             if !profile.goalText.isEmpty {
                 Text(verbatim: profile.goalText)
-                    .brandFont(.exerciseTitle)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.title3)
+                    .foregroundStyle(Colors.text)
             }
             Text(
                 BrewCopy.profileSummary(
                     profile.schedule.daysPerWeek, profile.schedule.sessionMinutes, profile.schedule.weeks)
             )
-            .brandFont(.label)
-            .foregroundStyle(Color.brandText(\.subtext))
+            .bedrockType(.caption)
+            .foregroundStyle(Colors.textMuted)
             NavigationLink {
                 ProfileView(profile: profile)
             } label: {
                 Text(BrewCopy.editProfile)
-                    .brandFont(.label)
+                    .bedrockType(.caption)
             }
         }
-        .padding()
+        .padding(Space.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.brand(\.mantle), in: .rect(cornerRadius: 16))
+        .cardSurface()
     }
 
     private func brew() async {
@@ -126,17 +127,17 @@ public struct BrewPlanView: View {
     }
 
     private var progress: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.s4) {
             if let name = session.planName {
                 Text(verbatim: name)
-                    .brandFont(.largeTitle)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.title1)
+                    .foregroundStyle(Colors.text)
                     .accessibilityAddTraits(.isHeader)
             }
             if let rationale = session.rationale {
                 Text(Copy.whyThisPlan(rationale))
-                    .brandFont(.body)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.textMuted)
             }
             if !session.phases.isEmpty {
                 PhaseBar(phases: session.phases, weekCount: profile.schedule.weeks)
@@ -145,12 +146,12 @@ public struct BrewPlanView: View {
                 DistilledDayRow(phase: day.phase, focus: day.focus, exercises: day.exercises, isDone: true)
                     .motionTransition(.opacity.combined(with: .move(edge: .bottom)))
             }
-            HStack(spacing: 12) {
+            HStack(spacing: Space.s3) {
                 ProgressView()
                 if let status = session.status {
                     Text(status)
-                        .brandFont(.body)
-                        .foregroundStyle(Color.brandText(\.magic))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.primaryText)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -162,13 +163,14 @@ public struct BrewPlanView: View {
                 session.cancel()
             } label: {
                 Text(ProfileCopy.cancel)
+                    .bedrockType(.body)
             }
         }
         .motionAnimation(value: session.distilled)
     }
 
     private var previewActions: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Space.s3) {
             Button {
                 do {
                     if let plan = try session.keep(in: context, device: device) { onKept(plan) }
@@ -177,20 +179,23 @@ public struct BrewPlanView: View {
                 }
             } label: {
                 Text(BrewCopy.keep)
+                    .bedrockType(.body)
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Color.brand(\.magic))
             Button {
                 Task { await brew() }
             } label: {
                 Text(BrewCopy.brewAgain)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.primaryText)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.bordered)
             Text(Copy.brewedOn(device: device))
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 }
@@ -209,24 +214,24 @@ struct DistilledDayRow: View {
     let isDone: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             if let focus {
                 HStack {
                     Image(systemName: isDone ? "checkmark.circle.fill" : "circle.dotted")
-                        .foregroundStyle(isDone ? Color.brandText(\.done) : Color.brandText(\.magic))
+                        .foregroundStyle(isDone ? Colors.success : Colors.primary)
                         .accessibilityHidden(true)
                     Text(verbatim: [phase, focus].compactMap { $0 }.joined(separator: " · "))
-                        .brandFont(.exerciseTitle)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title3)
+                        .foregroundStyle(Colors.text)
                 }
             }
             Text(verbatim: exercises.joined(separator: ", "))
-                .brandFont(.body)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.textMuted)
         }
-        .padding()
+        .padding(Space.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.brand(\.mantle), in: .rect(cornerRadius: 16))
+        .cardSurface()
         .accessibilityElement(children: .combine)
     }
 }

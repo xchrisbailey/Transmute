@@ -17,7 +17,7 @@ struct SetEditor: View {
     @State private var showsPlates = false
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Space.s3) {
             switch tracking {
             case .weightReps:
                 weightField
@@ -69,7 +69,7 @@ struct SetEditor: View {
         } label: {
             Label {
                 Text(verbatim: loading.map { PlateText.compact($0) } ?? String(localized: LogCopy.plates))
-                    .brandNumberFont(size: 15)
+                    .bedrockType(.body.numeric)
             } icon: {
                 Image(systemName: "circle.grid.2x1")
             }

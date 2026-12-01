@@ -35,23 +35,23 @@ struct MaxChartCard: View {
                         x: .value(Text(ProgressCopy.date), point.date),
                         y: .value(Text(ProgressCopy.estimatedMax), units.displayWeight(kg: point.kg))
                     )
-                    .foregroundStyle(Color.brand(\.magic))
+                    .foregroundStyle(ChartSeries.main)
                     PointMark(
                         x: .value(Text(ProgressCopy.date), point.date),
                         y: .value(Text(ProgressCopy.estimatedMax), units.displayWeight(kg: point.kg))
                     )
                     // Records are gold and a different shape, so colour isn't the only signal.
-                    .foregroundStyle(point.isRecord ? Color.brand(\.gold) : Color.brand(\.magic))
+                    .foregroundStyle(point.isRecord ? Colors.reward : ChartSeries.main)
                     .symbol(point.isRecord ? .diamond : .circle)
                     .symbolSize(point.isRecord ? 90 : 30)
                 }
-                .chartYAxisLabel(units.weightSymbol)
+                .chartYAxisLabel { ChartAxisTitle(text: units.weightSymbol) }
                 .chartYScale(domain: .automatic(includesZero: false))
-                .numberAxes()
+                .chartAxes()
                 .frame(height: 200)
                 Text(ProgressCopy.estimatedMaxHelp)
-                    .font(.caption)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
     }
@@ -119,12 +119,9 @@ struct VolumeChartCard: View {
                     )
                     .foregroundStyle(by: .value(Text(ProgressCopy.split), segment.group))
                 }
-                .chartForegroundStyleScale(range: [
-                    Color.brand(\.magic), Color.brand(\.now), Color.brand(\.done), Color.brand(\.sparklePink),
-                    Color.brand(\.sparkleLavender), Color.brand(\.overlay1),
-                ])
-                .chartYAxisLabel(units.weightSymbol)
-                .numberAxes()
+                .chartForegroundStyleScale(range: ChartSeries.groups)
+                .chartYAxisLabel { ChartAxisTitle(text: units.weightSymbol) }
+                .chartAxes()
                 .frame(height: 220)
             }
         }
@@ -143,22 +140,22 @@ struct BodyweightChartCard: View {
                         x: .value(Text(ProgressCopy.date), point.date),
                         y: .value(Text(ProgressCopy.bodyweight), units.displayWeight(kg: point.kg))
                     )
-                    .foregroundStyle(Color.brand(\.overlay1))
+                    .foregroundStyle(ChartSeries.readings)
                     .symbolSize(20)
                     LineMark(
                         x: .value(Text(ProgressCopy.date), point.date),
                         y: .value(Text(ProgressCopy.trend), units.displayWeight(kg: point.trendKg))
                     )
-                    .foregroundStyle(Color.brand(\.magic))
+                    .foregroundStyle(ChartSeries.main)
                     .interpolationMethod(.monotone)
                 }
-                .chartYAxisLabel(units.weightSymbol)
+                .chartYAxisLabel { ChartAxisTitle(text: units.weightSymbol) }
                 .chartYScale(domain: .automatic(includesZero: false))
-                .numberAxes()
+                .chartAxes()
                 .frame(height: 180)
                 Text(ProgressCopy.trend)
-                    .font(.caption)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
     }
@@ -182,18 +179,18 @@ struct ConditioningChartCard: View {
                 LineMark(
                     x: .value(Text(ProgressCopy.date), point.date), y: .value(Text(measure), point.value)
                 )
-                .foregroundStyle(Color.brand(\.now))
+                .foregroundStyle(ChartSeries.conditioning)
                 PointMark(
                     x: .value(Text(ProgressCopy.date), point.date), y: .value(Text(measure), point.value)
                 )
-                .foregroundStyle(Color.brand(\.now))
+                .foregroundStyle(ChartSeries.conditioning)
             }
             .chartYScale(domain: .automatic(includesZero: false))
-            .numberAxes()
+            .chartAxes()
             .frame(height: 150)
             Text(measure)
-                .font(.caption)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 }
@@ -208,32 +205,78 @@ struct AdherenceChartCard: View {
                     x: .value(Text(ProgressCopy.week), String(localized: ProgressCopy.planWeek(week.week))),
                     y: .value(Text(ProgressCopy.planned), week.planned)
                 )
-                .foregroundStyle(Color.brand(\.surface1))
+                .foregroundStyle(Colors.bgMuted)
                 BarMark(
                     x: .value(Text(ProgressCopy.week), String(localized: ProgressCopy.planWeek(week.week))),
                     y: .value(Text(ProgressCopy.done), week.done), width: .ratio(0.5)
                 )
-                .foregroundStyle(week.isHit ? Color.brand(\.done) : Color.brand(\.magic))
+                .foregroundStyle(week.isHit ? Colors.success : ChartSeries.main)
                 .annotation(position: .top) {
                     Text(verbatim: "\(week.done)/\(week.planned)")
-                        .brandNumberFont(size: 11, relativeTo: .caption2)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.caption.numeric)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
+            .chartAxes()
             .chartYAxis(.hidden)
             .frame(height: 160)
         }
     }
 }
 
-extension View {
-    func numberAxes() -> some View {
-        chartYAxis {
-            AxisMarks { _ in
-                AxisGridLine()
-                AxisValueLabel()
-                    .font(.brandNumber(size: 11, relativeTo: .caption2))
+/// Chart colours. Series come from Bedrock's ramps, which hold their hue in both appearances;
+/// state (a record, a week that was hit) keeps its signal colour at the call site.
+enum ChartSeries {
+    static let main = Palette.indigo500
+    static let conditioning = Palette.coral500
+    /// Single readings behind a trend line.
+    static let readings = Palette.paper500
+    /// One colour per named group, in the order the chart assigns them.
+    static let groups = [
+        Palette.indigo500, Palette.coral500, Palette.sage500, Palette.rose500, Palette.violet500, Palette.paper500,
+    ]
+}
+
+/// A chart's axis title, such as the weight unit.
+struct ChartAxisTitle: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .bedrockType(.caption)
+            .foregroundStyle(Colors.textMuted)
+    }
+}
+
+/// Bedrock's caption figures, gridlines and ticks on a chart's axes. An `AxisValueLabel` isn't a
+/// view, so `.bedrockType` can't reach it; the font is built here from the environment's font
+/// set and Bold Text instead. A chart that hides an axis still hides it with `.chartYAxis(.hidden)`.
+private struct ChartAxes: ViewModifier {
+    @Environment(\.bedrockFontSet) private var fontSet
+    @Environment(\.legibilityWeight) private var legibilityWeight
+
+    func body(content: Content) -> some View {
+        let font = Font.bedrock(.caption.numeric, fontSet: fontSet, bold: legibilityWeight == .bold)
+        content
+            .chartXAxis {
+                AxisMarks { _ in
+                    AxisGridLine().foregroundStyle(Colors.border)
+                    AxisTick().foregroundStyle(Colors.borderStrong)
+                    AxisValueLabel().font(font).foregroundStyle(Colors.textMuted)
+                }
             }
-        }
+            .chartYAxis {
+                AxisMarks { _ in
+                    AxisGridLine().foregroundStyle(Colors.border)
+                    AxisValueLabel().font(font).foregroundStyle(Colors.textMuted)
+                }
+            }
+    }
+}
+
+extension View {
+    /// Bedrock's type and lines on a chart's axes.
+    func chartAxes() -> some View {
+        modifier(ChartAxes())
     }
 }

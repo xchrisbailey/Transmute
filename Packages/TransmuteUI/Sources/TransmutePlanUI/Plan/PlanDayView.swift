@@ -23,22 +23,22 @@ struct PlanDayView: View {
     var body: some View {
         BrandList {
             Section {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.s2) {
                     Text(verbatim: day.focus)
-                        .brandFont(.largeTitle)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title1)
+                        .foregroundStyle(Colors.text)
                         .accessibilityAddTraits(.isHeader)
                     Text(PlanCalendar(plan: plan).date(of: day), format: .dateTime.weekday(.wide).day().month())
-                        .brandFont(.label)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                     if !day.notes.isEmpty {
                         Text(verbatim: "\(String(localized: PlanCopy.cuesFromLibrary)): \(day.notes)")
-                            .brandFont(.body)
-                            .foregroundStyle(Color.brand(\.ink))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                     Text(BrewCopy.minutes(day.estimatedMinutes))
-                        .brandFont(.label)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 Picker(selection: weekday) {
                     ForEach(1...7, id: \.self) { weekday in
@@ -46,12 +46,15 @@ struct PlanDayView: View {
                     }
                 } label: {
                     Text(PlanCopy.moveDay)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             }
             Section {
                 if day.orderedExercises.isEmpty {
                     Text(PlanCopy.emptyDay)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 ForEach(day.orderedExercises) { planned in
                     NavigationLink {
@@ -74,17 +77,21 @@ struct PlanDayView: View {
                 } label: {
                     Label {
                         Text(PlanCopy.addExercise)
+                            .bedrockType(.body)
                     } icon: {
                         Image(systemName: "plus")
                     }
                 }
             } header: {
                 Text(PlanCopy.session)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             } footer: {
                 Button {
                     showsGlossary = true
                 } label: {
                     Text(PlanCopy.whatsThis)
+                        .bedrockType(.caption)
                 }
                 .buttonStyle(.borderless)
             }
@@ -94,16 +101,17 @@ struct PlanDayView: View {
                 } label: {
                     Label {
                         Text(Copy.reworkDay)
+                            .bedrockType(.body)
                     } icon: {
                         Image(systemName: "sparkles")
                     }
-                    // A list row tints a label's icon, here magic on a magic button, where it vanishes
-                    // and leaves the title looking off centre.
+                    // A list row tints a label's icon, here primary on a primary button, where it
+                    // vanishes and leaves the title looking off centre.
                     .labelStyle(.titleAndIcon)
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.brand(\.magic))
                 .listRowBackground(Color.clear)
             }
         }
@@ -164,7 +172,7 @@ struct PlannedExerciseRow: View {
     @Environment(\.effortDisplay) private var effort
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             HStack {
                 if let group = planned.supersetGroup {
                     Label {
@@ -172,21 +180,21 @@ struct PlannedExerciseRow: View {
                     } icon: {
                         Image(systemName: "link")
                     }
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.magic))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.primaryText)
                     .accessibilityValue(Text(verbatim: "\(group)"))
                 }
             }
             Text(verbatim: library.exercise(id: planned.exerciseID)?.name ?? planned.exerciseID)
-                .brandFont(.exerciseTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
             Text(verbatim: SetTargets(planned.orderedSets).summary(units: units, showing: effort))
-                .brandNumberFont(size: 15)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.callout.numeric)
+                .foregroundStyle(Colors.textMuted)
             if !planned.notes.isEmpty {
                 Text(verbatim: planned.notes)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
         .accessibilityElement(children: .combine)
@@ -198,7 +206,7 @@ struct GlossaryView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            BrandList {
                 term(PlanCopy.rpeTerm, PlanCopy.rpeHelp)
                 term(PlanCopy.oneRepMaxTerm, PlanCopy.oneRepMaxHelp)
                 term(PlanCopy.superset, PlanCopy.supersetHelp)
@@ -218,12 +226,13 @@ struct GlossaryView: View {
     }
 
     private func term(_ name: LocalizedStringResource, _ help: LocalizedStringResource) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(name)
-                .brandFont(.exerciseTitle)
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
             Text(help)
-                .brandFont(.body)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.textMuted)
         }
         .accessibilityElement(children: .combine)
     }

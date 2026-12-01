@@ -26,8 +26,8 @@ struct PlanGridCell: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay {
             if isTargeted {
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.brand(\.magic), lineWidth: 3)
+                RoundedRectangle(cornerRadius: Radius.md)
+                    .strokeBorder(Colors.primary, lineWidth: 3)
             }
         }
         .dropDestination(for: PlanGridItem.self) { items, _ in
@@ -38,8 +38,8 @@ struct PlanGridCell: View {
     }
 
     private var empty: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .strokeBorder(Color.brand(\.surface1), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+        RoundedRectangle(cornerRadius: Radius.md)
+            .strokeBorder(Colors.border, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
             .frame(minHeight: 56)
             .contentShape(.rect)
             .accessibilityElement()
@@ -59,8 +59,8 @@ struct PlanGridDayCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(alignment: .top, spacing: Space.s1) {
                 heading
                 Menu {
                     actions
@@ -76,38 +76,38 @@ struct PlanGridDayCard: View {
                 PlanGridExerciseRow(planned: planned, day: day, plan: plan, units: units)
             }
         }
-        .padding(10)
+        .padding(Space.s3)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.brand(\.mantle), in: .rect(cornerRadius: 12))
+        .cardSurface()
         .contextMenu { actions }
     }
 
     private var heading: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(verbatim: day.focus)
-                .font(.brand(.body))
-                .bold()
-                .foregroundStyle(Color.brand(\.ink))
-            HStack(spacing: 6) {
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
+            HStack(spacing: Space.s2) {
                 Text(BrewCopy.minutes(day.estimatedMinutes))
-                    .brandFont(.label)
+                    .bedrockType(.caption)
                 if day.isEdited {
                     Image(systemName: "pencil")
                 }
                 if isLogged {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color.brandText(\.done))
+                        .foregroundStyle(Colors.success)
                 }
             }
-            .foregroundStyle(Color.brandText(\.subtext))
+            .foregroundStyle(Colors.textMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
         .draggable(PlanGridItem(day: day, in: plan)) {
             Text(verbatim: day.focus)
-                .brandFont(.label)
-                .padding(8)
-                .background(Color.brand(\.mantle), in: .rect(cornerRadius: 8))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.text)
+                .padding(Space.s2)
+                .cardSurface()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spokenLabel))

@@ -12,7 +12,7 @@ struct WatchControlsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 8) {
+            VStack(spacing: Space.s2) {
                 Button {
                     if session.snapshot.current == nil {
                         session.perform(.finish(at: .now))
@@ -21,10 +21,9 @@ struct WatchControlsView: View {
                     }
                 } label: {
                     label(WatchCopy.finish, "flag.checkered")
+                        .primaryButtonLabel()
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.brand(\.magic))
-                .foregroundStyle(Color.watchScreen)
                 if let ref = session.snapshot.current {
                     Button {
                         session.perform(.setSkipped(exerciseOrder: ref.exerciseOrder, true))
@@ -44,9 +43,10 @@ struct WatchControlsView: View {
                     confirmsDiscard = true
                 } label: {
                     label(WatchCopy.discard, "trash")
+                        .destructiveButtonLabel()
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, Space.s1)
         }
         .confirmationDialog(Text(WatchCopy.finishConfirm), isPresented: $confirmsFinish, titleVisibility: .visible) {
             Button {
@@ -87,16 +87,16 @@ struct WatchExercisesView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 Text(WatchCopy.exercises)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(snapshot.exercises, id: \.order) { exercise in
                     row(exercise)
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, Space.s1)
         }
     }
 
@@ -105,26 +105,26 @@ struct WatchExercisesView: View {
         let isDone = done == exercise.sets.count && done > 0
         let isCurrent = snapshot.current?.exerciseOrder == exercise.order
         return HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 Text(verbatim: exercise.name)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.text)
                 Text(exercise.isSkipped ? WatchCopy.skipped : WatchCopy.setsLogged(done, of: exercise.sets.count))
-                    .font(.caption2)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
-            Spacer(minLength: 4)
+            Spacer(minLength: Space.s1)
             if isDone {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Color.brand(\.done))
+                    .foregroundStyle(Colors.success)
             } else if isCurrent {
                 Image(systemName: "arrowtriangle.left.fill")
                     .imageScale(.small)
-                    .foregroundStyle(Color.brand(\.now))
+                    .foregroundStyle(Colors.accent)
             }
         }
-        .padding(8)
-        .background(Color.watchPlatter, in: .rect(cornerRadius: 10))
+        .padding(Space.s2)
+        .cardSurface()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
@@ -138,10 +138,10 @@ struct WatchSummaryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 Text(WatchCopy.workoutDone)
-                    .brandFont(.exerciseTitle)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.title3)
+                    .foregroundStyle(Colors.text)
                     .accessibilityAddTraits(.isHeader)
                 figure(WatchCopy.sets, "\(summary.sets)")
                 if summary.volumeKg > 0 {
@@ -160,30 +160,29 @@ struct WatchSummaryView: View {
                     } icon: {
                         Image(systemName: "heart.fill")
                     }
-                    .font(.footnote)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 }
                 Button(action: onDone) {
                     Text(WatchCopy.done)
+                        .primaryButtonLabel()
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.brand(\.magic))
-                .foregroundStyle(Color.watchScreen)
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, Space.s1)
         }
     }
 
     private func figure(_ label: LocalizedStringResource, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label)
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.callout)
+                .foregroundStyle(Colors.textMuted)
             Spacer()
             Text(verbatim: value)
-                .brandNumberFont(size: 20, relativeTo: .title3)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title2.numeric)
+                .foregroundStyle(Colors.text)
         }
         .accessibilityElement(children: .combine)
     }

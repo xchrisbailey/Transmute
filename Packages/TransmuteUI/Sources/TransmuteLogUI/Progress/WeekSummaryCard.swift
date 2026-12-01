@@ -43,29 +43,29 @@ struct WeekSummaryCard: View {
         let summary = summary ?? WeekSummaryWriter.template(input)
         ProgressCard(title: Copy.weekDistilled) {
             Text(verbatim: summary.headline)
-                .brandFont(.body)
-                .bold()
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
             ForEach(summary.lines, id: \.self) { line in
                 Text(verbatim: line)
-                    .brandFont(.body)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if summary.isFromAI {
                 Text(ProgressCopy.writtenOnDevice)
-                    .font(.caption)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             if summary.suggestsRework, let nextDay {
                 Button {
                     reworking = nextDay
                 } label: {
                     Text(ProgressCopy.reworkNextWeek)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.primaryText)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.bordered)
-                .tint(Color.brand(\.magic))
             }
         }
         .task(id: input) {

@@ -13,9 +13,15 @@ let package = Package(
     dependencies: [
         .package(path: "../TransmuteCore"),
         .package(path: "../TransmuteIntelligence"),
+        // Pinned to a commit on Bedrock's main, so a token change reaches Transmute only when the
+        // pin moves.
+        .package(
+            url: "https://github.com/xchrisbailey/bedrock", revision: "4341c0f011c12deefd85059ddee0ac9195228187"),
     ],
     targets: [
-        .target(name: "TransmuteUI", dependencies: ["TransmuteCore"]),
+        .target(
+            name: "TransmuteUI",
+            dependencies: ["TransmuteCore", .product(name: "Bedrock", package: "bedrock")]),
         .target(
             name: "TransmutePlanUI",
             dependencies: ["TransmuteUI", "TransmuteCore", "TransmuteIntelligence"]),

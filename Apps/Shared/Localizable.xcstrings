@@ -5853,26 +5853,26 @@
         }
       }
     },
-    "plain.settings.appearance.latte": {
-      "comment": "plain. Appearance choice: always the light palette, which is called Latte.",
+    "plain.settings.appearance.dark": {
+      "comment": "plain. Appearance choice: always dark.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Latte (light)"
+            "value": "Dark"
           }
         }
       }
     },
-    "plain.settings.appearance.mocha": {
-      "comment": "plain. Appearance choice: always the dark palette, which is called Mocha.",
+    "plain.settings.appearance.light": {
+      "comment": "plain. Appearance choice: always light.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mocha (dark)"
+            "value": "Light"
           }
         }
       }
@@ -5896,7 +5896,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Match the device"
+            "value": "System"
           }
         }
       }
