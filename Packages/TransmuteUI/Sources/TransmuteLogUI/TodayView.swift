@@ -179,7 +179,7 @@ public struct TodayView: View {
                     } label: {
                         Text(Copy.beginWork)
                             .bedrockType(.title3)
-                            .foregroundStyle(isBusy ? AnyShapeStyle(.secondary) : AnyShapeStyle(Colors.onPrimary))
+                            .primaryButtonLabel()
                             .frame(maxWidth: .infinity, minHeight: 52)
                     }
                     .buttonStyle(.borderedProminent)

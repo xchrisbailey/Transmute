@@ -71,7 +71,7 @@ struct WatchSessionView: View {
                     session.perform(.finish(at: .now))
                 } label: {
                     Text(WatchCopy.finish)
-                        .foregroundStyle(Colors.onPrimary)
+                        .primaryButtonLabel()
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

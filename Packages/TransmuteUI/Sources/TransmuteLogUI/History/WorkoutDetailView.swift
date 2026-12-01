@@ -71,7 +71,7 @@ struct WorkoutDetailView: View {
                 } label: {
                     Text(HistoryCopy.delete)
                         .bedrockType(.body)
-                        .foregroundStyle(Colors.dangerText)
+                        .destructiveButtonLabel()
                         .frame(minHeight: 44)
                 }
             }

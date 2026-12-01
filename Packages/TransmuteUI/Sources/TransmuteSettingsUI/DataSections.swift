@@ -176,11 +176,10 @@ struct DeleteSection: View {
                 Label {
                     Text(isDeleting ? SettingsDataCopy.deleting : SettingsDataCopy.deleteAll)
                         .bedrockType(.body)
-                        .foregroundStyle(isDeleting ? AnyShapeStyle(.secondary) : AnyShapeStyle(Colors.dangerText))
                 } icon: {
                     Image(systemName: "trash")
-                        .foregroundStyle(isDeleting ? AnyShapeStyle(.secondary) : AnyShapeStyle(Colors.danger))
                 }
+                .destructiveButtonLabel()
             }
             .disabled(isDeleting)
             .confirmationDialog(

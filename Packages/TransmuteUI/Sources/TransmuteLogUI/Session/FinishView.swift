@@ -71,9 +71,7 @@ struct FinishView: View {
             } label: {
                 Text(LogCopy.save)
                     .bedrockType(.title3)
-                    .foregroundStyle(
-                        healthStatus == .saving ? AnyShapeStyle(.secondary) : AnyShapeStyle(Colors.onPrimary)
-                    )
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.glassProminent)

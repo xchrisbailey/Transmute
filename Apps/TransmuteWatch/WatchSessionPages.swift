@@ -21,7 +21,7 @@ struct WatchControlsView: View {
                     }
                 } label: {
                     label(WatchCopy.finish, "flag.checkered")
-                        .foregroundStyle(Colors.onPrimary)
+                        .primaryButtonLabel()
                 }
                 .buttonStyle(.borderedProminent)
                 if let ref = session.snapshot.current {
@@ -43,7 +43,7 @@ struct WatchControlsView: View {
                     confirmsDiscard = true
                 } label: {
                     label(WatchCopy.discard, "trash")
-                        .foregroundStyle(Colors.dangerText)
+                        .destructiveButtonLabel()
                 }
             }
             .padding(.horizontal, Space.s1)
@@ -165,7 +165,7 @@ struct WatchSummaryView: View {
                 }
                 Button(action: onDone) {
                     Text(WatchCopy.done)
-                        .foregroundStyle(Colors.onPrimary)
+                        .primaryButtonLabel()
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

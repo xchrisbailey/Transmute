@@ -37,7 +37,7 @@ struct WatchTodayView: View {
                     onStart(day)
                 } label: {
                     Text(WatchCopy.start)
-                        .foregroundStyle(Colors.onPrimary)
+                        .primaryButtonLabel()
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

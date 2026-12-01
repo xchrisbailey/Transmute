@@ -61,9 +61,7 @@ public struct ReworkDaySheet: View {
                         } label: {
                             Text(PlanCopy.reworkGo)
                                 .bedrockType(.body)
-                                .foregroundStyle(
-                                    canRework ? AnyShapeStyle(Colors.onPrimary) : AnyShapeStyle(.secondary)
-                                )
+                                .primaryButtonLabel()
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
@@ -84,7 +82,7 @@ public struct ReworkDaySheet: View {
                         } label: {
                             Text(PlanCopy.useThis)
                                 .bedrockType(.body)
-                                .foregroundStyle(Colors.onPrimary)
+                                .primaryButtonLabel()
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)

@@ -75,9 +75,7 @@ public struct BrewPlanView: View {
             } label: {
                 Text(Copy.brewPlan)
                     .bedrockType(.body)
-                    .foregroundStyle(
-                        status.availability.canGenerate ? AnyShapeStyle(Colors.onPrimary) : AnyShapeStyle(.secondary)
-                    )
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
@@ -182,7 +180,7 @@ public struct BrewPlanView: View {
             } label: {
                 Text(BrewCopy.keep)
                     .bedrockType(.body)
-                    .foregroundStyle(Colors.onPrimary)
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)

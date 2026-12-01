@@ -73,7 +73,7 @@ struct WatchSetView: View {
                 } icon: {
                     Image(systemName: "checkmark")
                 }
-                .foregroundStyle(Colors.onPrimary)
+                .primaryButtonLabel()
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
