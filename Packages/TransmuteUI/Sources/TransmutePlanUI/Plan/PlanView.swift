@@ -91,43 +91,43 @@ public struct PlanView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s3) {
             Text(verbatim: plan.name)
-                .brandFont(.largeTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title1)
+                .foregroundStyle(Colors.text)
                 .accessibilityAddTraits(.isHeader)
             if !plan.goalSummary.isEmpty {
                 Text(verbatim: plan.goalSummary)
-                    .brandFont(.exerciseTitle)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.title3)
+                    .foregroundStyle(Colors.textMuted)
             }
             if !plan.rationale.isEmpty {
                 Text(Copy.whyThisPlan(plan.rationale))
-                    .brandFont(.body)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
             if !plan.phases.isEmpty {
                 PhaseBar(phases: plan.phases, weekCount: plan.weekCount, currentWeek: currentWeek)
             }
             if let brewedBy = plan.brewedBy {
                 Text(verbatim: brewedBy)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.s1)
     }
 
     private func weekLabel(_ week: Int) -> some View {
         HStack {
             Text(BrewCopy.week(week))
-                .brandFont(.exerciseTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
             if week == currentWeek {
-                Badge(text: PlanCopy.thisWeek, tint: Color.brand(\.now))
+                Badge(text: PlanCopy.thisWeek, kind: .now)
             }
             if plan.phase(forWeek: week)?.isDeload == true {
-                Badge(text: BrewCopy.deload, tint: Color.brand(\.surface1))
+                Badge(text: BrewCopy.deload, kind: .quiet)
             }
         }
         .accessibilityElement(children: .combine)
@@ -142,18 +142,43 @@ public struct PlanView: View {
     }
 }
 
-/// A small label in a capsule. Always text, so its meaning doesn't rest on colour.
+/// A small filled tag. Always text, so its meaning doesn't rest on colour.
 struct Badge: View {
+    enum Kind {
+        /// This week: "now" in coral.
+        case now
+        /// The active plan.
+        case primary
+        /// A deload week, which needs no emphasis.
+        case quiet
+    }
+
     let text: LocalizedStringResource
-    let tint: Color
+    let kind: Kind
 
     var body: some View {
         Text(text)
-            .brandFont(.label)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .foregroundStyle(Color.brand(\.base))
-            .background(tint, in: .capsule)
+            .bedrockType(.caption)
+            .padding(.horizontal, Space.s2)
+            .padding(.vertical, Space.s1)
+            .foregroundStyle(foreground)
+            .background(fill, in: .rect(cornerRadius: Radius.xs))
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .now: Colors.accent
+        case .primary: Colors.primary
+        case .quiet: Colors.bgMuted
+        }
+    }
+
+    private var foreground: Color {
+        switch kind {
+        case .now: Colors.onAccent
+        case .primary: Colors.onPrimary
+        case .quiet: Colors.text
+        }
     }
 }
 
@@ -162,33 +187,33 @@ struct PlanDayRow: View {
     let date: Date
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             HStack(alignment: .firstTextBaseline) {
                 Text(date, format: .dateTime.weekday(.wide))
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 if day.isEdited {
                     Image(systemName: "pencil")
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .foregroundStyle(Colors.textMuted)
                         .accessibilityLabel(Text(PlanCopy.edited))
                 }
                 if !(day.workouts ?? []).isEmpty {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color.brandText(\.done))
+                        .foregroundStyle(Colors.success)
                         .accessibilityLabel(Text(PlanCopy.logged))
                 }
             }
             Text(verbatim: day.focus)
-                .brandFont(.exerciseTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
             Text(
                 verbatim: [
                     String(localized: BrewCopy.exercisesCount(day.orderedExercises.count)),
                     String(localized: BrewCopy.minutes(day.estimatedMinutes)),
                 ].joined(separator: " · ")
             )
-            .brandFont(.label)
-            .foregroundStyle(Color.brandText(\.subtext))
+            .bedrockType(.callout)
+            .foregroundStyle(Colors.textMuted)
         }
         .accessibilityElement(children: .combine)
     }

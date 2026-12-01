@@ -20,6 +20,7 @@ struct PlanHistoryView: View {
                 } label: {
                     Label {
                         Text(PlanCopy.newPlan)
+                            .bedrockType(.body)
                     } icon: {
                         Image(systemName: "sparkles")
                     }
@@ -28,21 +29,23 @@ struct PlanHistoryView: View {
             Section {
                 ForEach(plans) { plan in
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Space.s1) {
                             Text(verbatim: plan.name)
-                                .brandFont(.exerciseTitle)
+                                .bedrockType(.title3)
+                                .foregroundStyle(Colors.text)
                             Text(plan.createdAt, format: .dateTime.day().month().year())
-                                .brandFont(.label)
-                                .foregroundStyle(Color.brandText(\.subtext))
+                                .bedrockType(.caption)
+                                .foregroundStyle(Colors.textMuted)
                         }
                         Spacer()
                         if plan.isActive {
-                            Badge(text: PlanCopy.active, tint: Color.brand(\.magic))
+                            Badge(text: PlanCopy.active, kind: .primary)
                         } else {
                             Button {
                                 try? PlanEditor.activate(plan, in: context)
                             } label: {
                                 Text(PlanCopy.makeActive)
+                                    .bedrockType(.body)
                             }
                             .buttonStyle(.bordered)
                         }
@@ -51,6 +54,8 @@ struct PlanHistoryView: View {
                 }
             } header: {
                 Text(PlanCopy.earlierPlans)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
         .navigationTitle(Text(PlanCopy.plans))
