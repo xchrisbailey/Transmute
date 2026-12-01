@@ -26,7 +26,11 @@ public struct ReminderSettingsSection: View {
         Section {
             Toggle(isOn: binding(\.remindsOnTrainingDays, asks: true)) {
                 Text(ReminderCopy.trainingDay)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                 Text(ReminderCopy.trainingDayDetail)
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
             }
             .task { await refresh() }
             .onChange(of: scenePhase) { _, phase in
@@ -37,36 +41,50 @@ public struct ReminderSettingsSection: View {
             if settings.remindsOnTrainingDays {
                 DatePicker(selection: time, displayedComponents: .hourAndMinute) {
                     Text(ReminderCopy.time)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
             }
             Toggle(isOn: binding(\.nudgesAfterMissedDay, asks: true)) {
                 Text(ReminderCopy.missedDay)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                 Text(ReminderCopy.missedDayDetail)
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
             }
             if settings.isOn, permission == .denied {
                 deniedNotice
             }
         } header: {
             Text(ReminderCopy.title)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         } footer: {
             Text(ReminderCopy.footer)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 
     private var deniedNotice: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             Label {
                 Text(ReminderCopy.denied)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "bell.slash")
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .foregroundStyle(Colors.textMuted)
             }
             if let settingsURL {
                 Button {
                     openURL(settingsURL)
                 } label: {
                     Text(ReminderCopy.openSettings)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.primaryText)
                 }
                 .buttonStyle(.bordered)
                 .frame(minHeight: 44)
@@ -125,8 +143,9 @@ public struct ReminderSettingsSection: View {
 #Preview {
     let defaults = UserDefaults(suiteName: "preview.reminders") ?? .standard
     ReminderSettings(remindsOnTrainingDays: true, nudgesAfterMissedDay: true).save(to: defaults)
-    return Form {
+    return BrandForm {
         ReminderSettingsSection(defaults: defaults, permission: .denied)
     }
     .formStyle(.grouped)
+    .bedrockRoot()
 }
