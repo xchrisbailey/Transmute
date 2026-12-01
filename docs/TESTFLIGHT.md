@@ -104,7 +104,7 @@ Xcode Cloud clones the repo, runs `ci_scripts/ci_post_clone.sh` (which installs 
    - **Post-Actions**: add **TestFlight Internal Testing** for each archive, group `srcery`.
 4. **Save**. Xcode offers to start a build; skip that, because no tag exists yet.
 
-TransmuteUI depends on Bedrock, the design system, from the private repository `xchrisbailey/bedrock`. Xcode Cloud needs access to it to resolve packages: if Xcode Cloud was connected before Bedrock arrived, open App Store Connect → **Xcode Cloud** → **Settings** → **Repositories**, choose **Grant Access** next to `bedrock`, and add `xchrisbailey/bedrock` to the Xcode Cloud GitHub app's repositories on GitHub (**Settings** → **Applications** → **Xcode Cloud** → **Configure**).
+TransmuteUI depends on Bedrock, the design system, from the private repository `xchrisbailey/bedrock`. Xcode Cloud resolves it only from `ci_scripts/Package.resolved`, which the post-clone script copies into the generated project; when the Bedrock pin in `Packages/TransmuteUI/Package.swift` moves, change the revision there too (`ResolvedPinTests` fails until you do). Xcode Cloud needs access to it to resolve packages: if Xcode Cloud was connected before Bedrock arrived, open App Store Connect → **Xcode Cloud** → **Settings** → **Repositories**, choose **Grant Access** next to `bedrock`, and add `xchrisbailey/bedrock` to the Xcode Cloud GitHub app's repositories on GitHub (**Settings** → **Applications** → **Xcode Cloud** → **Configure**).
 
 The project file isn't committed; the post-clone script generates it. If the workflow editor refuses to save because it can't find `TransmuteiOS` or `TransmuteMac` in the repository, reply in the thread with the exact message and we'll switch approach.
 
@@ -125,6 +125,7 @@ For later builds, bump `MARKETING_VERSION` in `project.yml` when the version sho
 |---|---|
 | Post-clone fails with `set TRANSMUTE_TEAM_ID` | The environment variable from step 7 is missing or misspelled. |
 | Resolving packages fails naming `bedrock` | Xcode Cloud has no access to `xchrisbailey/bedrock` (step 7). |
+| "a resolved file is required when automatic dependency resolution is disabled" | `ci_scripts/Package.resolved` is missing, or wasn't copied into the generated project by `ci_scripts/ci_post_clone.sh`. Xcode doesn't write one for Bedrock, because it arrives through TransmuteUI rather than the project. |
 | Signing fails naming a capability or App Group | The App ID in step 2 is missing that capability, or it isn't configured with the group or container. |
 | `ITMS-90xxx` about an invalid bundle or missing icon | Upload validation. The log names the target; the iOS, Mac and watch icons all come from the Icon Composer file `Apps/Shared/AppIcon.icon`. |
 | TestFlight build runs but nothing syncs | The Production CloudKit schema wasn't deployed (step 4), or is behind the models. |

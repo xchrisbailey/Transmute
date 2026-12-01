@@ -19,3 +19,9 @@ XCCONFIG
 
 brew install xcodegen
 xcodegen generate
+
+# Xcode Cloud resolves packages only from a resolved file inside the project, and Xcode doesn't
+# write one for a dependency that arrives through a local package, so the pin is kept here.
+resolved=Transmute.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+mkdir -p "$resolved"
+cp ci_scripts/Package.resolved "$resolved/Package.resolved"

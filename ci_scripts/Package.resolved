@@ -1,0 +1,13 @@
+{
+  "pins" : [
+    {
+      "identity" : "bedrock",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/xchrisbailey/bedrock",
+      "state" : {
+        "revision" : "4341c0f011c12deefd85059ddee0ac9195228187"
+      }
+    }
+  ],
+  "version" : 3
+}
