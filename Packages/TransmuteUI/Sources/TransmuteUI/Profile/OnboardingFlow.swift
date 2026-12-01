@@ -253,6 +253,7 @@
                                 Label {
                                     Text(ProfileCopy.useHealth)
                                         .bedrockType(.body)
+                                        .foregroundStyle(Colors.primaryText)
                                 } icon: {
                                     Image(systemName: "heart.fill")
                                 }

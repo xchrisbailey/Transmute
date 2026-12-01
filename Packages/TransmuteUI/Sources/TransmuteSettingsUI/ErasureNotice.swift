@@ -28,6 +28,7 @@ public struct ErasureNotice: View {
                         } label: {
                             Text(SettingsDataCopy.erasedRetry)
                                 .bedrockType(.body)
+                                .foregroundStyle(Colors.primaryText)
                         }
                         .disabled(isRetrying)
                     }
@@ -36,6 +37,7 @@ public struct ErasureNotice: View {
                     } label: {
                         Text(SettingsDataCopy.erasedDismiss)
                             .bedrockType(.body)
+                            .foregroundStyle(Colors.primaryText)
                     }
                 }
                 .buttonStyle(.bordered)

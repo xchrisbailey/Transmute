@@ -140,11 +140,11 @@ struct ImportReportView: View {
         Label {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(report.heading)
-                    .bedrockType(.body)
+                    .bedrockType(.callout)
                     .foregroundStyle(Colors.text)
                 ForEach(report.lines.indices, id: \.self) { index in
                     Text(report.lines[index])
-                        .bedrockType(.callout)
+                        .bedrockType(.body)
                         .foregroundStyle(Colors.textMuted)
                 }
             }

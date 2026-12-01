@@ -49,8 +49,6 @@ struct IntelligenceSection: View {
             Text(route == .allowPrivateCloudCompute ? SettingsStatusCopy.cloudOn : SettingsStatusCopy.cloudOff)
                 .bedrockType(.caption)
                 .foregroundStyle(Colors.textMuted)
-                .bedrockType(.caption)
-                .foregroundStyle(Colors.textMuted)
         }
     }
 
