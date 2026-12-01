@@ -217,7 +217,7 @@ struct AdherenceChartCard: View {
                         .foregroundStyle(Colors.textMuted)
                 }
             }
-            .chartAxes(showsY: false)
+            .chartAxes()
             .chartYAxis(.hidden)
             .frame(height: 160)
         }
@@ -250,17 +250,14 @@ struct ChartAxisTitle: View {
 
 /// Bedrock's caption figures, gridlines and ticks on a chart's axes. An `AxisValueLabel` isn't a
 /// view, so `.bedrockType` can't reach it; the font is built here from the environment's font
-/// set and Bold Text instead.
+/// set and Bold Text instead. A chart that hides an axis still hides it with `.chartYAxis(.hidden)`.
 private struct ChartAxes: ViewModifier {
-    let showsY: Bool
-
     @Environment(\.bedrockFontSet) private var fontSet
     @Environment(\.legibilityWeight) private var legibilityWeight
 
     func body(content: Content) -> some View {
         let font = Font.bedrock(.caption.numeric, fontSet: fontSet, bold: legibilityWeight == .bold)
-        let styled =
-            content
+        content
             .chartXAxis {
                 AxisMarks { _ in
                     AxisGridLine().foregroundStyle(Colors.border)
@@ -268,24 +265,18 @@ private struct ChartAxes: ViewModifier {
                     AxisValueLabel().font(font).foregroundStyle(Colors.textMuted)
                 }
             }
-        if showsY {
-            styled
-                .chartYAxis {
-                    AxisMarks { _ in
-                        AxisGridLine().foregroundStyle(Colors.border)
-                        AxisValueLabel().font(font).foregroundStyle(Colors.textMuted)
-                    }
+            .chartYAxis {
+                AxisMarks { _ in
+                    AxisGridLine().foregroundStyle(Colors.border)
+                    AxisValueLabel().font(font).foregroundStyle(Colors.textMuted)
                 }
-        } else {
-            styled
-        }
+            }
     }
 }
 
 extension View {
-    /// Bedrock's type and lines on a chart's axes. `showsY` is false for a chart that hides its
-    /// side axis, which would otherwise come back.
-    func chartAxes(showsY: Bool = true) -> some View {
-        modifier(ChartAxes(showsY: showsY))
+    /// Bedrock's type and lines on a chart's axes.
+    func chartAxes() -> some View {
+        modifier(ChartAxes())
     }
 }
