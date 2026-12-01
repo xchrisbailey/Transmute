@@ -15,11 +15,11 @@ struct TodayWidgetView: View {
         #endif
         case .systemMedium:
             MediumToday(glance: glance)
-                .containerBackground(for: .widget) { Color.brand(\.base) }
+                .containerBackground(for: .widget) { Colors.bg }
                 .widgetURL(DeepLink.today.url)
         default:
             SmallToday(glance: glance)
-                .containerBackground(for: .widget) { Color.brand(\.base) }
+                .containerBackground(for: .widget) { Colors.bg }
                 .widgetURL(DeepLink.today.url)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: GlanceCopy.spokenInFull(glance)))
@@ -34,7 +34,7 @@ struct SmallToday: View {
         if glance.isEmpty {
             EmptyToday()
         } else {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 DayBlock(glance: glance)
                 Spacer(minLength: 0)
                 if glance.week.planned > 0 {
@@ -55,12 +55,12 @@ struct MediumToday: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: GlanceCopy.spokenInFull(glance)))
         } else {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .top, spacing: Space.s4) {
                 DayBlock(glance: glance)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: GlanceCopy.spoken(glance)))
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.s2) {
                     WeekBlock(glance: glance)
                     Spacer(minLength: 0)
                     if glance.isToDo || glance.isRunning {
@@ -77,12 +77,12 @@ struct DayBlock: View {
     let glance: TodayGlance
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             status
-                .font(.caption.weight(.semibold))
+                .bedrockType(.caption)
             Text(verbatim: GlanceCopy.title(glance))
-                .font(.headline)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .widgetAccentable()
@@ -90,22 +90,21 @@ struct DayBlock: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if !glance.isToDo && !glance.isRunning {
                         Text(GlanceCopy.nextUp)
-                            .font(.caption2)
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.caption)
+                            .foregroundStyle(Colors.textMuted)
                     }
                     Text(verbatim: lift.name)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.callout)
+                        .foregroundStyle(Colors.text)
                     if let detail = lift.detail {
                         Text(verbatim: detail)
-                            .font(.brandNumber(size: 15, relativeTo: .subheadline))
-                            .monospacedDigit()
-                            .foregroundStyle(Color.brand(\.ink))
+                            .bedrockType(.callout.numeric)
+                            .foregroundStyle(Colors.text)
                     }
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-                .padding(.top, 2)
+                .padding(.top, Space.s1)
             }
         }
     }
@@ -119,7 +118,7 @@ struct DayBlock: View {
                 Image(systemName: "record.circle")
             }
             .labelStyle(StatusLabelStyle())
-            .foregroundStyle(Color.brandText(\.now))
+            .foregroundStyle(Colors.accentText)
         } else if glance.isDone {
             Label {
                 Text(GlanceCopy.done)
@@ -127,10 +126,10 @@ struct DayBlock: View {
                 Image(systemName: "checkmark.circle.fill")
             }
             .labelStyle(StatusLabelStyle())
-            .foregroundStyle(Color.brandText(\.done))
+            .foregroundStyle(Colors.successText)
         } else {
             Text(GlanceCopy.today)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .foregroundStyle(Colors.textMuted)
         }
     }
 }
@@ -138,7 +137,7 @@ struct DayBlock: View {
 /// A symbol tight against its word, where the system's label would space them for a list.
 private struct StatusLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Space.s1) {
             configuration.icon
             configuration.title
         }
@@ -150,21 +149,20 @@ struct WeekFooter: View {
     let glance: TodayGlance
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             WeekPills(week: glance.week)
-            HStack(spacing: 4) {
+            HStack(spacing: Space.s1) {
                 Text(verbatim: GlanceCopy.figure(glance.week))
-                    .font(.brandNumber(size: 13, relativeTo: .caption))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.caption.numeric)
+                    .foregroundStyle(Colors.text)
                 if glance.streakWeeks > 0 {
                     Spacer(minLength: 0)
                     StreakLabel(weeks: glance.streakWeeks, isShort: true)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .foregroundStyle(Colors.text)
                 } else {
                     Text(GlanceCopy.thisWeekSuffix)
-                        .font(.caption)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             .lineLimit(1)
@@ -177,26 +175,25 @@ struct WeekBlock: View {
     let glance: TodayGlance
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(GlanceCopy.thisWeek)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
             if glance.week.planned > 0 {
-                HStack(spacing: 8) {
+                HStack(spacing: Space.s2) {
                     Text(verbatim: GlanceCopy.figure(glance.week))
-                        .font(.brandNumber(size: 20, relativeTo: .title3))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title2.numeric)
+                        .foregroundStyle(Colors.text)
                     WeekPills(week: glance.week, height: 6)
                 }
             } else {
                 Text(GlanceCopy.nothingThisWeek)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.text)
             }
             if glance.streakWeeks > 0 {
                 StreakLabel(weeks: glance.streakWeeks)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .foregroundStyle(Colors.text)
             }
         }
         .lineLimit(1)
@@ -218,19 +215,21 @@ struct BeginButton: View {
         }
     }
 
+    /// In full colour it's the primary action's fill. Tinted and vibrant Home Screens draw
+    /// it in the system's hierarchical style instead, which they recolour.
     var label: some View {
         Text(isRunning ? GlanceCopy.resume : Copy.beginWork)
-            .font(.subheadline.weight(.semibold))
+            .bedrockType(.callout)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, Space.s3)
             .frame(maxWidth: .infinity, minHeight: 32)
-            .foregroundStyle(renderingMode == .fullColor ? Color.brand(\.base) : Color.primary)
+            .foregroundStyle(renderingMode == .fullColor ? AnyShapeStyle(Colors.onPrimary) : AnyShapeStyle(.primary))
             .background {
                 if renderingMode == .fullColor {
-                    Capsule().fill(Color.brand(\.magic))
+                    Capsule().fill(Colors.primary)
                 } else {
-                    Capsule().strokeBorder(Color.primary, lineWidth: 1.5)
+                    Capsule().strokeBorder(.primary, lineWidth: 1.5)
                         .widgetAccentable()
                 }
             }
@@ -239,17 +238,17 @@ struct BeginButton: View {
 
 struct EmptyToday: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             WidgetMark()
                 .frame(width: 36, height: 36)
             Spacer(minLength: 0)
             Text(verbatim: "Transmute")
-                .font(.headline)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
                 .widgetAccentable()
             Text(GlanceCopy.noPlan)
-                .font(.caption)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
         }
