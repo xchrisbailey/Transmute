@@ -43,8 +43,7 @@ struct WeekSummaryCard: View {
         let summary = summary ?? WeekSummaryWriter.template(input)
         ProgressCard(title: Copy.weekDistilled) {
             Text(verbatim: summary.headline)
-                .bold()
-                .bedrockType(.body)
+                .bedrockType(.title3)
                 .foregroundStyle(Colors.text)
             ForEach(summary.lines, id: \.self) { line in
                 Text(verbatim: line)
