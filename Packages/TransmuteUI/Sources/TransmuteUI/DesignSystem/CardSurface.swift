@@ -9,11 +9,11 @@ extension View {
     ///         .padding(Space.s4)
     ///         .cardSurface()
     public func cardSurface() -> some View {
-        background(Colors.bgSurface, in: .rect(cornerRadius: Radius.md))
-            .overlay {
-                RoundedRectangle(cornerRadius: Radius.md)
-                    .strokeBorder(Colors.border, lineWidth: 1)
-            }
+        background {
+            RoundedRectangle(cornerRadius: Radius.md)
+                .fill(Colors.bgSurface)
+                .strokeBorder(Colors.border, lineWidth: 1)
+        }
     }
 }
 
