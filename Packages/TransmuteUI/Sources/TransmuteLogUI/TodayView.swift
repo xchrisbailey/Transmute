@@ -52,14 +52,14 @@ public struct TodayView: View {
                         Label {
                             VStack(alignment: .leading) {
                                 Text(LogCopy.onWatch)
-                                    .brandFont(.exerciseTitle)
+                                    .bedrockType(.title3)
                                 Text(verbatim: mirrored.title)
-                                    .brandFont(.label)
-                                    .foregroundStyle(Color.brandText(\.subtext))
+                                    .bedrockType(.callout)
+                                    .foregroundStyle(Colors.textMuted)
                             }
                         } icon: {
                             Image(systemName: "applewatch")
-                                .foregroundStyle(Color.brand(\.now))
+                                .foregroundStyle(Colors.accent)
                         }
                         .frame(minHeight: 44)
                     }
@@ -72,14 +72,14 @@ public struct TodayView: View {
                         Label {
                             VStack(alignment: .leading) {
                                 Text(LogCopy.resume)
-                                    .brandFont(.exerciseTitle)
+                                    .bedrockType(.title3)
                                 Text(verbatim: workout.title)
-                                    .brandFont(.label)
-                                    .foregroundStyle(Color.brandText(\.subtext))
+                                    .bedrockType(.callout)
+                                    .foregroundStyle(Colors.textMuted)
                             }
                         } icon: {
                             Image(systemName: "play.circle.fill")
-                                .foregroundStyle(Color.brand(\.now))
+                                .foregroundStyle(Colors.accent)
                         }
                         .frame(minHeight: 44)
                     }
@@ -94,6 +94,7 @@ public struct TodayView: View {
                 } label: {
                     Label {
                         Text(LogCopy.logWorkout)
+                            .bedrockType(.body)
                     } icon: {
                         Image(systemName: "plus")
                     }
@@ -105,6 +106,7 @@ public struct TodayView: View {
                 } label: {
                     Label {
                         Text(LogCopy.records)
+                            .bedrockType(.body)
                     } icon: {
                         Image(systemName: "medal")
                     }
@@ -150,8 +152,8 @@ public struct TodayView: View {
                 header(day, in: plan)
                 if today.isDone {
                     Text(LogCopy.doneToday)
-                        .brandFont(.body)
-                        .foregroundStyle(Color.brandText(\.done))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.successText)
                 }
             }
             if !today.isDone {
@@ -159,13 +161,13 @@ public struct TodayView: View {
             }
             Section {
                 ForEach(day.orderedExercises) { planned in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Space.s1) {
                         Text(verbatim: library.exercise(id: planned.exerciseID)?.name ?? planned.exerciseID)
-                            .brandFont(.exerciseTitle)
-                            .foregroundStyle(Color.brand(\.ink))
+                            .bedrockType(.title3)
+                            .foregroundStyle(Colors.text)
                         Text(verbatim: SetTargets(planned.orderedSets).summary(units: units, showing: effort))
-                            .brandNumberFont(size: 15)
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.callout.numeric)
+                            .foregroundStyle(Colors.textMuted)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -176,11 +178,11 @@ public struct TodayView: View {
                         begin(day)
                     } label: {
                         Text(Copy.beginWork)
-                            .brandFont(.exerciseTitle)
+                            .bedrockType(.title3)
+                            .foregroundStyle(isBusy ? AnyShapeStyle(.secondary) : AnyShapeStyle(Colors.onPrimary))
                             .frame(maxWidth: .infinity, minHeight: 52)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(Color.brand(\.magic))
                     .disabled(isBusy)
                     .listRowBackground(Color.clear)
                 }
@@ -198,48 +200,48 @@ public struct TodayView: View {
 extension TodayView {
     private func restDay(_ today: TodayPlan, in plan: Plan) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 Text(BrewCopy.week(today.week))
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 Text(LogCopy.restDay)
-                    .brandFont(.largeTitle)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.title1)
+                    .foregroundStyle(Colors.text)
                     .accessibilityAddTraits(.isHeader)
                 Text(LogCopy.restDayBody)
-                    .brandFont(.body)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.textMuted)
             }
             if let next = today.next {
                 nextLine(next, in: plan)
             } else {
                 Text(LogCopy.planEnded)
-                    .brandFont(.body)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
     }
 
     private func header(_ day: PlanDay, in plan: Plan) -> some View {
         let dayNumber = (plan.orderedDays.filter { $0.week == day.week }.firstIndex { $0 === day } ?? 0) + 1
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: Space.s2) {
             Text(LogCopy.eyebrow(week: day.week, day: dayNumber))
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
             Text(verbatim: day.focus)
-                .brandFont(.largeTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title1)
+                .foregroundStyle(Colors.text)
                 .accessibilityAddTraits(.isHeader)
             Text(BrewCopy.minutes(day.estimatedMinutes))
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
             if !day.notes.isEmpty {
                 Text(verbatim: day.notes)
-                    .brandFont(.body)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.s1)
     }
 
     private func nextLine(_ day: PlanDay, in plan: Plan) -> some View {
@@ -248,20 +250,20 @@ extension TodayView {
                 day.focus,
                 on: PlanCalendar(plan: plan).date(of: day).formatted(.dateTime.weekday(.wide)))
         )
-        .brandFont(.body)
-        .foregroundStyle(Color.brand(\.ink))
+        .bedrockType(.body)
+        .foregroundStyle(Colors.text)
     }
 
     @ViewBuilder private func reasonSection(_ day: PlanDay) -> some View {
         if let line = fromYourPlan(day) {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Text(LogCopy.fromYourPlan)
-                        .brandFont(.label)
-                        .foregroundStyle(Color.brandText(\.magic))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.primaryText)
                     Text(line)
-                        .brandFont(.body)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 .accessibilityElement(children: .combine)
             }
