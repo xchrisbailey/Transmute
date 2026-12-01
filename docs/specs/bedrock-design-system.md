@@ -37,7 +37,7 @@ Every screen on iPhone, Mac and Apple Watch, and every widget, Live Activity and
 25. As a lifter, I want progress charts drawn from Bedrock's chart colours, so that charts are distinct but on brand.
 26. As a lifter, I want lists and forms on the paper canvas with surface rows, so that Settings, Profile and History match the rest of the app.
 27. As a lifter, I want spacing and corner radii to be consistent between screens, so that the app feels deliberate.
-28. As a lifter, I want the launch screen background to match the app's canvas, so that opening the app doesn't flash a different colour.
+28. As a lifter whose Appearance is System, I want the launch screen background to match the app's canvas, so that opening the app doesn't flash a different colour.
 29. As a lifter, I want controls tinted indigo everywhere (toggles, pickers, links), so that interactive things look interactive.
 30. As Chris, I want app code to use only Bedrock tokens, so that a change to Bedrock restyles Transmute with no edits.
 31. As Chris, I want the check gate to reject raw colours, literal font sizes, and numeric paddings or radii, so that the design system can't drift back.
@@ -48,14 +48,17 @@ Every screen on iPhone, Mac and Apple Watch, and every widget, Live Activity and
 
 **Dependency.**
 
-- TransmuteUI depends on the `Bedrock` Swift package from github.com/xchrisbailey/bedrock. Until Bedrock PR #4 (watchOS support, the `reward` colours, `.numeric` type styles, `FontSet.monoOnly` and Bold Text) merges, the dependency is pinned to that PR's head revision; afterwards it moves to the merge commit on `main`.
+- TransmuteUI depends on the `Bedrock` Swift package from github.com/xchrisbailey/bedrock. Until Bedrock PR #4 (watchOS support, the `reward` colours, the `hero` style, `.numeric` type styles, `FontSet.monoOnly`, `Font.bedrock` and Bold Text) merges, the dependency is pinned to revision `13eff2a4ad70987271078ef66e595b6ad305b7f2` on its branch. Before this spec reaches `main`, the pin moves to a commit reachable from Bedrock's `main` (PR #4 merges with a merge commit, so the pinned commit stays reachable either way).
 - Every app target and extension already reaches TransmuteUI, so none adds Bedrock directly.
-- Bedrock is private on GitHub. The build resolves it with the developer's git credentials.
+- Bedrock is private on GitHub. Local builds resolve it with the developer's git credentials. Xcode Cloud needs access granted to `xchrisbailey/bedrock` too; that is a step for Chris, documented in `docs/TESTFLIGHT.md`.
 
 **Font.**
 
 - Font: Geist, already bundled (Geist and Geist Mono, SIL OFL) and registered per target.
-- iPhone, Mac and their widgets apply `.bedrockFontSet(.geist)` at each root. Apple Watch and its widgets apply `.bedrockFontSet(FontSet.geist.monoOnly)`: words in SF Compact, figures in Geist Mono.
+- iPhone, Mac and their widgets use `.bedrockFontSet(.geist)`. Apple Watch and its widgets use `.bedrockFontSet(FontSet.geist.monoOnly)`: words in SF Compact, figures in Geist Mono.
+- `FontSet.geist` asks for the families "Geist" and "Geist Mono" by weight, so every target registers every face its font set can request, including one step heavier for Bold Text: Geist Regular, Medium, SemiBold, Bold and ExtraBold, and the same five of Geist Mono. The bundle gains Geist Mono ExtraBold from the Geist release (SIL OFL). The watch and watch widgets register only the Geist Mono faces. A test reads each target's registered fonts from `project.yml` and fails when one is missing. This Mac has Geist installed system-wide, so only that test and simulator screenshots show a missing face; the Mac app can't.
+- One `bedrockRoot()` modifier in TransmuteUI's DesignSystem applies the platform's font set and `.tint(Colors.primary)`. Every detached render root uses it: each scene (including the Mac Settings and debug windows), each widget's view, the Live Activity's Lock Screen view and each Dynamic Island region, the Control Center control, and each App Intent snippet view. The Dynamic Island is always dark, so its regions force the dark colour scheme.
+- Where a view modifier can't reach (a run of an `AttributedString`, a chart's `AxisValueLabel`), use `Font.bedrock(_:fontSet:bold:)` with the environment's font set and Bold Text. Known sites: the glance figure in the shared widget parts, the About section, the progress chart axes.
 
 **Role mapping.** Transmute's palette roles map onto Bedrock tokens as follows. App code uses the Bedrock token directly; there is no Transmute alias layer.
 
@@ -68,14 +71,16 @@ Every screen on iPhone, Mac and Apple Watch, and every widget, Live Activity and
 | `overlay0`, `overlay1` | `Colors.borderStrong` or `Colors.textSubtle` | Control outlines vs. placeholder or disabled text. |
 | `ink` | `Colors.text` | |
 | `subtext` | `Colors.textMuted` | |
-| `magic` (mauve) | `Colors.primary`; text `Colors.primaryText` | The one primary action per screen, and the app tint. |
-| `now` (peach) | `Colors.accent` for fills and icons; `Colors.accentText` for text | Current set, rest timer, streak. |
-| `gold` (yellow) | `Colors.reward` for fills and icons; `Colors.rewardText` for text; `Colors.onReward` on a gold fill | Personal records only. "Gold" stays the domain word for a record. |
-| `done` (green) | `Colors.success`; text `Colors.successText` | A finished set. |
-| `alert` (red), as errors | `Colors.danger`; text `Colors.dangerText` | Errors and destructive actions. |
+| `magic` (mauve) | Fill/icon `Colors.primary`; text `Colors.primaryText` | The one primary action per screen, and the app tint. |
+| `now` (peach) | Fill/icon `Colors.accent`; **text `Colors.accentText`** | Current set, rest timer, streak. |
+| `gold` (yellow) | Fill/icon `Colors.reward`; **text `Colors.rewardText`**; `Colors.onReward` on a gold fill | Personal records only. "Gold" stays the domain word for a record. |
+| `done` (green) | Fill/icon `Colors.success`; text `Colors.successText` | A finished set. |
+| `alert` (red), as errors | Fill/icon `Colors.danger`; text `Colors.dangerText` | Errors and destructive actions. |
 | `alert` (red), as heart rate | Heart glyph `Palette.rose500`; the number `Colors.text` | Heart rate isn't an error state, so it doesn't use a signal colour. |
 | `sparklePink`, `sparkleLavender` | `Palette.rose*`, `Palette.violet*` | Illustration only. |
 | Chart series | `Palette` ramps | Charts are where ramps belong. |
+
+Text is never coloured with `accent`, `reward`, `success`, `danger` or `primary`: those fail 4.5:1 against the canvas. Figures and words take the `*Text` token. A rest timer's digits are `accentText`; the ring behind them is `accent`.
 
 **Type mapping.** Each old style maps to the nearest Bedrock style. Numbers use the `.numeric` variant of the style that matches their context.
 
@@ -90,25 +95,43 @@ Every screen on iPhone, Mac and Apple Watch, and every widget, Live Activity and
 | `brandNumber` 17–18pt | `.title3.numeric` |
 | `brandNumber` 20–24pt | `.title2.numeric` |
 | `brandNumber` 28–30pt | `.title1.numeric` |
-| `brandNumber` 34pt+, `brandBigNumber` | `.display.numeric` |
+| `brandNumber` 34pt | `.display.numeric` |
+| `brandBigNumber` (46pt), `brandNumber` 46pt | `.hero.numeric`, the one glanceable number on a screen |
 
-**Spacing and radii.** Literal paddings, stack spacings and corner radii become `Space.*` and `Radius.*`; off-grid values round to the nearest step. Buttons and cards use `Radius.md`, sheets `Radius.lg`, pills `Radius.full`. Fixed frame sizes, such as a ring's diameter or a hit target, aren't spacing and stay as they are.
+System text styles map too:
+
+| Old | Bedrock |
+| --- | --- |
+| `.largeTitle` | `.display` |
+| `.title` | `.title1` |
+| `.title2` | `.title2` |
+| `.title3`, `.headline` | `.title3` |
+| `.body` | `.body` |
+| `.callout`, `.subheadline` | `.callout` |
+| `.footnote`, `.caption`, `.caption2` | `.caption` |
+
+A figure in any of these takes the `.numeric` variant. On the watch, words in Bedrock styles must be no smaller than they were; if a screenshot shows smaller words, the ticket reports it instead of shrinking them.
+
+**Spacing and radii.** Literal paddings, stack spacings, insets and corner radii become `Space.*` and `Radius.*`, and so do named constants that hold them. Off-grid spacing rounds to the nearest step, and a tie rounds up (2 → `s1`, 6 → `s2`, 10 → `s3`, 14 → `s4`). Radii follow the element's role, not the old number: buttons and cards `Radius.md`, sheets and large panels `Radius.lg`, chips and inputs `Radius.sm`, badges and tags `Radius.xs`, pills and avatars `Radius.full`. Fixed frame sizes, such as a ring's diameter or a hit target, aren't spacing and stay as they are.
 
 **Containers and controls.**
 
 - `BrandList` and `BrandForm` move to a `DesignSystem` group in TransmuteUI: the paper canvas behind, `bgSurface` rows, `.scrollContentBackground(.hidden)`.
+- The DesignSystem group also holds `bedrockRoot()` and a card surface (`bgSurface`, a `Colors.border` hairline, `Radius.md`, no shadow) with light and dark previews. The foundation ticket owns the group. Migration tickets use what's there and report a pattern they need rather than adding to it, so parallel work can't collide or diverge.
+- Floating chrome follows Bedrock's Liquid Glass rules: the session bar, the finish and mirrored-session bars, and the Mac sidebar inset drop `.bar` and materials for system glass or `.glassEffect()`.
 - `.tint(Colors.primary)` is set once at each app root. Per-view tints that only repeat the old mauve go.
 - Buttons follow Bedrock B6: `.borderedProminent` for the one primary action, `.bordered` or `.plain` for the rest, `role: .destructive` for destructive ones.
 
 **Appearance.**
 
 - The setting's cases become `system`, `light` and `dark`, with display names System, Light and Dark.
-- Reading the stored value maps the old `mocha` to `dark` and `latte` to `light`, so a saved choice survives the update.
+- `Appearance(rawValue:)` maps the old `mocha` to `dark` and `latte` to `light`, so a saved choice survives the update. The app reads the setting through `@AppStorage`, which decodes with `init(rawValue:)`, so the mapping has to live there.
 - The watch is always dark; Bedrock decides that.
 
 **Asset catalogue.**
 
-- The system reads some colours before SwiftUI runs: the global accent colour and the launch screen background. These colour sets carry Bedrock's `primary` and `bg` values, light and dark. They are the only place a Bedrock hex value is copied into Transmute.
+- The system reads some colours before SwiftUI runs: the global accent colour and the launch screen background. These colour sets carry Bedrock's `primary` and `bg` values, light and dark, and a watch variant with the dark value. They are the only place a Bedrock hex value is copied into Transmute, and a test compares them with Bedrock's tokens so a pin move can't leave them stale.
+- The launch screen follows the system appearance, not the in-app setting, so it matches only when Appearance is System.
 - Colour sets that only fed views are deleted in favour of `Colors`.
 
 **Removal.**
@@ -124,15 +147,23 @@ Every screen on iPhone, Mac and Apple Watch, and every widget, Live Activity and
 
 ## Testing Decisions
 
-- **The check gate.** SwiftLint custom rules in the existing `.swiftlint.yml` are the main seam. App and package sources may not contain:
-  - `Color(red:`, `Color(.sRGB`, or the named system colours (`Color.blue`, `.red`, `.white`, `.black` and the rest);
-  - `.font(.system(size:`;
-  - numeric literals passed to `.padding`, `spacing:` or `cornerRadius:`;
-  - `BrandPalette`, `Color.brand` or `brandFont`.
-  `scripts/check.sh` runs SwiftLint, so the gate stays automatic. Prior art: the `use_make_test_container` custom rule.
-- **Appearance migration.** A unit test covers reading stored `mocha`, `latte`, `system`, the new values, and junk. Prior art: `AppearanceTests`.
+- **The check gate.** SwiftLint custom rules in the existing `.swiftlint.yml` are the main seam. `scripts/check.sh` runs SwiftLint, so the gate stays automatic. Prior art: the `use_make_test_container` custom rule. Each rule must reject the first column and accept the second:
+
+  | Must fail | Must pass |
+  | --- | --- |
+  | `Color(red: 1, green: 0, blue: 0)`, `Color(.sRGB, red: …)` | `Colors.primary`, `Colors.text`, `Palette.teal500` |
+  | `Color.blue`, `.foregroundStyle(.red)`, `.tint(.orange)`, `Color.white`, `Color.black`, `Color.gray` | `Color.clear`, `.foregroundStyle(.secondary)`, `.foregroundStyle(.primary)` (hierarchical styles, for widget rendering modes) |
+  | `.font(.system(size: 17))`, `Font.custom("Geist Mono", size: 15)` outside DesignSystem | `.bedrockType(.body)`, `Font.bedrock(.caption.numeric, fontSet: fontSet)` |
+  | `.padding(12)`, `.padding(.horizontal, 8)`, `spacing: 4`, `cornerRadius: 10`, `horizontalSpacing: 8`, `EdgeInsets(top: 4, …)`, `.contentMargins(16)`, `.safeAreaPadding(12)` | `.padding(Space.s3)`, `spacing: Space.s1`, `cornerRadius: Radius.md`, `.padding()`, `spacing: 0` |
+  | `static let padding: CGFloat = 12` (a named spacing, padding, inset or radius literal) | `static let ringDiameter: CGFloat = 120` (a frame size) |
+  | `BrandPalette`, `Color.brand(`, `brandFont(` | `ShortcutTileColor.purple` (a system enum) |
+
+  None of these may match `Colors.primary`.
+- **Appearance migration.** A unit test decodes stored `mocha`, `latte`, `system`, `light`, `dark` and junk through `Appearance(rawValue:)` and through `@AppStorage`, the path the app uses. Prior art: `AppearanceTests`.
+- **Fonts.** A test reads `project.yml` and checks that each target registers every face its font set can request. Prior art: `BrandAssetsTests`, which reads repo files.
+- **Copied colours.** A test compares the accent and launch colour sets with `Colors.primary` and `Colors.bg`, light and dark.
 - **Contrast.** Bedrock's build checks contrast, so `BrandPaletteTests` goes with `BrandPalette`. Tests of copy and string catalogue keys are unaffected.
-- **Visual verification.** Each ticket screenshots the screens it touched, light and dark on iPhone and the watch where relevant, using the `verify` skill, and reports any screen it couldn't reach. Nothing visual is reported as done without a screenshot.
+- **Visual verification.** Each ticket screenshots the screens it touched, light and dark on iPhone and the watch where relevant, using the `verify` skill (`-appearance light|dark` after the foundation ticket). A coder confirms a dark screenshot is actually dark before reporting it. Widgets, complications, the Live Activity, the Dynamic Island, the Control Center control, snippets and the Mac app can't be screenshotted from here; they go on the pull request as things to check on a device, and nothing visual is reported as done without a screenshot.
 - Good tests here check behaviour (stored settings, the lint gate), not that a view uses a particular token.
 
 ## Out of Scope
@@ -144,5 +175,6 @@ Every screen on iPhone, Mac and Apple Watch, and every widget, Live Activity and
 
 ## Further Notes
 
-- Bedrock PR #4 (xchrisbailey/bedrock) adds what this spec relies on: watchOS builds with a true-black `bg`, `reward*` colours and the `gold` ramp, `TypeStyle.numeric`, `FontSet.monoOnly`, and Bold Text in `.bedrockType`.
+- Bedrock PR #4 (xchrisbailey/bedrock) adds what this spec relies on: watchOS builds with a true-black `bg`, `reward*` colours and the `gold` ramp, the `hero` style, `TypeStyle.numeric`, `FontSet.monoOnly`, `Font.bedrock`, Bold Text in `.bedrockType`, and Bedrock's Liquid Glass rules.
+- Bedrock follow-up, not blocking: `accent` on `bg` is 2.98:1 in light, just under 3:1 for non-text fills such as the rest ring.
 - Any role a screen needs that Bedrock lacks is named in the ticket's report so it can be added to Bedrock.
