@@ -93,6 +93,10 @@ struct PlannedExerciseView: View {
                         } icon: {
                             Image(systemName: "minus")
                         }
+                        // The destructive role draws the system red; Bedrock's danger replaces it.
+                        .foregroundStyle(
+                            planned.orderedSets.count > 1 ? AnyShapeStyle(Colors.dangerText) : AnyShapeStyle(.secondary)
+                        )
                     }
                     .disabled(planned.orderedSets.count <= 1)
                 }
