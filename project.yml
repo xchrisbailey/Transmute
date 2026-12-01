@@ -104,7 +104,7 @@ targets:
             CFBundleURLSchemes: [transmute]
         UILaunchScreen:
           UIColorName: BrandBase
-        UIAppFonts: [Geist-Regular.otf, Geist-Medium.otf, Geist-SemiBold.otf, Geist-Bold.otf, Geist-ExtraBold.otf, GeistMono-Regular.otf, GeistMono-Medium.otf, GeistMono-SemiBold.otf, GeistMono-Bold.otf]
+        UIAppFonts: [Geist-Regular.otf, Geist-Medium.otf, Geist-SemiBold.otf, Geist-Bold.otf, Geist-ExtraBold.otf, GeistMono-Regular.otf, GeistMono-Medium.otf, GeistMono-SemiBold.otf, GeistMono-Bold.otf, GeistMono-ExtraBold.otf]
 
   # The Live Activity (#11), Today on the Home Screen and Lock Screen, and the Control Center
   # button (#19). The control's intent is the app's, compiled here too so the button can name it.
@@ -117,9 +117,8 @@ targets:
       - path: Apps/IntentsShared/BeginWorkoutIntent.swift
       - path: Apps/Shared/Localizable.xcstrings
       - path: Apps/Shared/Assets.xcassets
-      - path: Resources/Fonts/GeistMono-SemiBold.otf
-        buildPhase: resources
-      - path: Resources/Fonts/OFL.txt
+      # Every face FontSet.geist can ask for, including one step heavier for Bold Text.
+      - path: Resources/Fonts
         buildPhase: resources
     dependencies:
       - package: TransmuteCore
@@ -143,7 +142,7 @@ targets:
         CFBundleDisplayName: Transmute
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        UIAppFonts: [GeistMono-SemiBold.otf]
+        UIAppFonts: [Geist-Regular.otf, Geist-Medium.otf, Geist-SemiBold.otf, Geist-Bold.otf, Geist-ExtraBold.otf, GeistMono-Regular.otf, GeistMono-Medium.otf, GeistMono-SemiBold.otf, GeistMono-Bold.otf, GeistMono-ExtraBold.otf]
 
   TransmuteWatch:
     type: application
@@ -159,9 +158,16 @@ targets:
       - path: Apps/Shared/AppIcon.icon
         type: file
         buildPhase: resources
+      # Geist Mono only: the watch's words are SF Compact (FontSet.geist.monoOnly).
+      - path: Resources/Fonts/GeistMono-Regular.otf
+        buildPhase: resources
+      - path: Resources/Fonts/GeistMono-Medium.otf
+        buildPhase: resources
       - path: Resources/Fonts/GeistMono-SemiBold.otf
         buildPhase: resources
       - path: Resources/Fonts/GeistMono-Bold.otf
+        buildPhase: resources
+      - path: Resources/Fonts/GeistMono-ExtraBold.otf
         buildPhase: resources
       - path: Resources/Fonts/OFL.txt
         buildPhase: resources
@@ -188,7 +194,7 @@ targets:
       properties:
         WKApplication: true
         WKBackgroundModes: [workout-processing]
-        UIAppFonts: [GeistMono-SemiBold.otf, GeistMono-Bold.otf]
+        UIAppFonts: [GeistMono-Regular.otf, GeistMono-Medium.otf, GeistMono-SemiBold.otf, GeistMono-Bold.otf, GeistMono-ExtraBold.otf]
 
   # Complications and the Smart Stack widgets (#15, #19).
   TransmuteWatchWidgets:
@@ -200,7 +206,16 @@ targets:
       - path: Apps/WidgetsShared/GlanceParts.swift
       - path: Apps/Shared/Localizable.xcstrings
       - path: Apps/Shared/Assets.xcassets
+      # Geist Mono only: the watch's words are SF Compact (FontSet.geist.monoOnly).
+      - path: Resources/Fonts/GeistMono-Regular.otf
+        buildPhase: resources
+      - path: Resources/Fonts/GeistMono-Medium.otf
+        buildPhase: resources
       - path: Resources/Fonts/GeistMono-SemiBold.otf
+        buildPhase: resources
+      - path: Resources/Fonts/GeistMono-Bold.otf
+        buildPhase: resources
+      - path: Resources/Fonts/GeistMono-ExtraBold.otf
         buildPhase: resources
       - path: Resources/Fonts/OFL.txt
         buildPhase: resources
@@ -226,7 +241,7 @@ targets:
         CFBundleDisplayName: Transmute
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        UIAppFonts: [GeistMono-SemiBold.otf]
+        UIAppFonts: [GeistMono-Regular.otf, GeistMono-Medium.otf, GeistMono-SemiBold.otf, GeistMono-Bold.otf, GeistMono-ExtraBold.otf]
 
   TransmuteMac:
     type: application
@@ -284,9 +299,8 @@ targets:
       - Apps/WidgetsShared
       - path: Apps/Shared/Localizable.xcstrings
       - path: Apps/Shared/Assets.xcassets
-      - path: Resources/Fonts/GeistMono-SemiBold.otf
-        buildPhase: resources
-      - path: Resources/Fonts/OFL.txt
+      # Every face FontSet.geist can ask for, including one step heavier for Bold Text.
+      - path: Resources/Fonts
         buildPhase: resources
     dependencies:
       - package: TransmuteCore

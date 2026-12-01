@@ -13,9 +13,15 @@ let package = Package(
     dependencies: [
         .package(path: "../TransmuteCore"),
         .package(path: "../TransmuteIntelligence"),
+        // Bedrock PR #4 (watchOS, reward colours, hero, numeric styles, monoOnly). Moves to a
+        // commit on Bedrock's main before this reaches Transmute's main.
+        .package(
+            url: "https://github.com/xchrisbailey/bedrock", revision: "13eff2a4ad70987271078ef66e595b6ad305b7f2"),
     ],
     targets: [
-        .target(name: "TransmuteUI", dependencies: ["TransmuteCore"]),
+        .target(
+            name: "TransmuteUI",
+            dependencies: ["TransmuteCore", .product(name: "Bedrock", package: "bedrock")]),
         .target(
             name: "TransmutePlanUI",
             dependencies: ["TransmuteUI", "TransmuteCore", "TransmuteIntelligence"]),
