@@ -9,41 +9,44 @@ struct WatchRestView: View {
     private var snapshot: SessionSnapshot { session.snapshot }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Space.s1) {
             TimelineView(.periodic(from: .now, by: 0.5)) { context in
                 let remaining = max(0, end.timeIntervalSince(context.date))
                 let total = max(snapshot.restSeconds ?? remaining, 1)
                 ZStack {
                     Circle()
-                        .stroke(Color.brand(\.surface0), lineWidth: 8)
+                        .stroke(Colors.bgSubtle, lineWidth: 8)
                     Circle()
                         .trim(from: 0, to: remaining / total)
-                        .stroke(Color.brand(\.magic), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                        .stroke(Colors.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    VStack(spacing: 0) {
+                    VStack(spacing: Space.s0) {
                         Text(verbatim: Units.clock(seconds: remaining.rounded(.up)))
-                            .brandNumberFont(size: 34, relativeTo: .largeTitle)
-                            .foregroundStyle(Color.brand(\.ink))
+                            .bedrockType(.hero.numeric)
+                            .foregroundStyle(Colors.accentText)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                             .motionContentTransition(.numericText(countsDown: true))
                         Text(WatchCopy.rest)
-                            .font(.caption2)
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.caption)
+                            .foregroundStyle(Colors.textMuted)
                     }
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, Space.s4)
                 }
-                .padding(4)
+                // Square, so the clock's padding is measured from the ring rather than the
+                // screen's width, and a hero-sized clock scales down inside the ring.
+                .aspectRatio(1, contentMode: .fit)
+                .padding(Space.s1)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(WatchCopy.rest))
                 .accessibilityValue(Text(verbatim: Units.clock(seconds: remaining.rounded(.up))))
             }
-            HStack(spacing: 4) {
+            HStack(spacing: Space.s1) {
                 cornerButton(WatchCopy.addRest) {
                     session.perform(.adjustRest(by: 15, at: .now))
                 } label: {
                     Text(verbatim: "+15")
-                        .brandNumberFont(size: 13, relativeTo: .footnote)
+                        .bedrockType(.caption.numeric)
                 }
                 Group {
                     if let next {
@@ -52,8 +55,8 @@ struct WatchRestView: View {
                         Color.clear
                     }
                 }
-                .font(.footnote)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
@@ -65,7 +68,7 @@ struct WatchRestView: View {
                 }
             }
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, Space.s1)
     }
 
     private func cornerButton(
@@ -73,9 +76,9 @@ struct WatchRestView: View {
     ) -> some View {
         Button(action: action) {
             label()
-                .foregroundStyle(Color.brand(\.ink))
+                .foregroundStyle(Colors.text)
                 .frame(width: 40, height: 40)
-                .background(Color.brand(\.surface0), in: .circle)
+                .background(Colors.bgSubtle, in: .circle)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(name))
