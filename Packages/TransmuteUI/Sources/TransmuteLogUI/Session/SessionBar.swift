@@ -62,6 +62,11 @@ struct SessionBar: View {
         .padding(Space.s4)
         .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
         .padding(.horizontal, Space.s4)
+        #if os(macOS)
+            // The Mac shows the session in a sheet, which has no bottom safe area to lift the
+            // panel off its edge.
+            .padding(.bottom, Space.s4)
+        #endif
     }
 
     private func startRestButton(_ seconds: TimeInterval) -> some View {
