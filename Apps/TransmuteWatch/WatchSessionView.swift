@@ -35,7 +35,7 @@ struct WatchSessionView: View {
                 .tabViewStyle(.page)
             }
         }
-        .background(Color.watchScreen)
+        .background(Colors.bg)
         .overlay(alignment: .top) { recordToast }
         .task(id: snapshot.restEndsAt) { await waitForRest() }
         .onChange(of: session.isDiscarded) { _, isDiscarded in
@@ -62,22 +62,21 @@ struct WatchSessionView: View {
             WatchSetView(session: session, ref: ref, units: units)
                 .id(ref)
         } else {
-            VStack(spacing: 12) {
+            VStack(spacing: Space.s3) {
                 Text(WatchCopy.allLogged)
-                    .brandFont(.body)
+                    .bedrockType(.body)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .foregroundStyle(Colors.text)
                 Button {
                     session.perform(.finish(at: .now))
                 } label: {
                     Text(WatchCopy.finish)
+                        .foregroundStyle(Colors.onPrimary)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.brand(\.magic))
-                .foregroundStyle(Color.watchScreen)
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, Space.s1)
         }
     }
 
@@ -125,23 +124,23 @@ struct WatchRecordToast: View {
     let units: Units
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Space.s2) {
             Image(systemName: "medal.fill")
-                .foregroundStyle(Color.brand(\.gold))
+                .foregroundStyle(Colors.reward)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.s0) {
                 Text(WatchCopy.newRecord)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.text)
                 Text(verbatim: "\(String(localized: RecordFormat.label(mark, units: units))) · \(value)")
-                    .brandNumberFont(size: 13, relativeTo: .footnote)
-                    .foregroundStyle(Color.brandText(\.gold))
+                    .bedrockType(.caption.numeric)
+                    .foregroundStyle(Colors.rewardText)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Color.watchPlatter, in: .capsule)
-        .overlay(Capsule().strokeBorder(Color.brand(\.gold), lineWidth: 1.5))
+        .padding(.horizontal, Space.s3)
+        .padding(.vertical, Space.s2)
+        .background(Colors.bgSurface, in: .capsule)
+        .overlay(Capsule().strokeBorder(Colors.reward, lineWidth: 1.5))
         .accessibilityElement(children: .combine)
     }
 

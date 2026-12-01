@@ -10,7 +10,7 @@ struct WatchTodayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s3) {
                 if let plan {
                     planned(TodayPlan(plan: plan), in: plan)
                 } else {
@@ -18,9 +18,9 @@ struct WatchTodayView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, Space.s1)
         }
-        .background(Color.watchScreen)
+        .background(Colors.bg)
         .navigationTitle(Text(WatchCopy.today))
     }
 
@@ -37,11 +37,10 @@ struct WatchTodayView: View {
                     onStart(day)
                 } label: {
                     Text(WatchCopy.start)
+                        .foregroundStyle(Colors.onPrimary)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Color.brand(\.magic))
-                .foregroundStyle(Color.watchScreen)
             }
             ForEach(day.orderedExercises) { planned in
                 exerciseRow(planned)
@@ -57,32 +56,32 @@ struct WatchTodayView: View {
     }
 
     private var empty: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s2) {
             Image("Mark")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 44, height: 44)
                 .accessibilityHidden(true)
             Text(WatchCopy.noPlan)
-                .brandFont(.body)
+                .bedrockType(.body)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .foregroundStyle(Colors.textMuted)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 12)
+        .padding(.top, Space.s3)
     }
 
     private func title(_ text: String) -> some View {
         Text(verbatim: text)
-            .brandFont(.exerciseTitle)
-            .foregroundStyle(Color.brand(\.ink))
+            .bedrockType(.title3)
+            .foregroundStyle(Colors.text)
             .accessibilityAddTraits(.isHeader)
     }
 
     private func note(_ text: LocalizedStringResource) -> some View {
         Text(text)
-            .brandFont(.label)
-            .foregroundStyle(Color.brandText(\.subtext))
+            .bedrockType(.callout)
+            .foregroundStyle(Colors.textMuted)
     }
 
     private func nextLine(_ day: PlanDay, in plan: Plan) -> LocalizedStringResource {
@@ -90,17 +89,17 @@ struct WatchTodayView: View {
     }
 
     private func exerciseRow(_ planned: PlannedExercise) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(verbatim: library.exercise(id: planned.exerciseID)?.name ?? planned.exerciseID)
-                .brandFont(.label)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.callout)
+                .foregroundStyle(Colors.text)
             Text(verbatim: WatchTargets.summary(of: planned.orderedSets, units: units))
-                .brandNumberFont(size: 13, relativeTo: .footnote)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption.numeric)
+                .foregroundStyle(Colors.textMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(Color.watchPlatter, in: .rect(cornerRadius: 10))
+        .padding(Space.s2)
+        .cardSurface()
         .accessibilityElement(children: .combine)
     }
 }
