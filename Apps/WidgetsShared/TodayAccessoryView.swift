@@ -36,15 +36,14 @@
                     EmptyView()
                 } currentValueLabel: {
                     Text(verbatim: GlanceCopy.figure(glance.week))
-                        .font(.brandNumber(size: 14, relativeTo: .caption))
-                        .monospacedDigit()
+                        .bedrockType(.callout.numeric)
                 }
                 .gaugeStyle(.accessoryCircularCapacity)
             } else {
                 ZStack {
                     AccessoryWidgetBackground()
                     WidgetMark()
-                        .padding(10)
+                        .padding(Space.s3)
                 }
             }
         }
@@ -68,8 +67,8 @@
         let glance: TodayGlance
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: Space.s0) {
+                HStack(spacing: Space.s1) {
                     Text(verbatim: GlanceCopy.title(glance))
                     if glance.isDone {
                         Image(systemName: "checkmark")
@@ -79,31 +78,29 @@
                             .imageScale(.small)
                     }
                 }
-                .font(.headline)
+                .bedrockType(.title3)
                 .widgetAccentable()
                 if let lift = glance.nextLift {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Space.s1) {
                         Text(verbatim: lift.name)
                         if let detail = lift.detail {
                             Text(verbatim: detail)
-                                .font(.brandNumber(size: 13, relativeTo: .caption))
-                                .monospacedDigit()
+                                .bedrockType(.caption.numeric)
                                 .layoutPriority(1)
                         }
                     }
-                    .font(.subheadline)
+                    .bedrockType(.callout)
                 } else if glance.isEmpty {
                     Text(GlanceCopy.noPlan)
-                        .font(.caption)
+                        .bedrockType(.caption)
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: Space.s2) {
                     if glance.week.planned > 0 {
-                        HStack(spacing: 4) {
+                        HStack(spacing: Space.s1) {
                             Text(verbatim: GlanceCopy.figure(glance.week))
-                                .font(.brandNumber(size: 13, relativeTo: .caption))
-                                .monospacedDigit()
+                                .bedrockType(.caption.numeric)
                             Text(GlanceCopy.thisWeekSuffix)
-                                .font(.caption)
+                                .bedrockType(.caption)
                         }
                     }
                     if glance.streakWeeks > 0 {

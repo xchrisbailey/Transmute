@@ -5,46 +5,69 @@ import WidgetKit
 
 struct SessionLiveActivity: Widget {
     var body: some WidgetConfiguration {
-        // swiftlint:disable:next todo
-        // TODO(#137): bedrockRoot() on the Lock Screen view and each Dynamic Island region, which
-        // forces the dark colour scheme.
         ActivityConfiguration(for: SessionActivityAttributes.self) { context in
             LockScreenView(state: context.state)
                 .padding()
-                .activityBackgroundTint(Color.brand(\.base))
-                .activitySystemActionForegroundColor(Color.brand(\.ink))
+                .bedrockRoot()
+                .activityBackgroundTint(Colors.bg)
+                .activitySystemActionForegroundColor(Colors.text)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Image(systemName: "dumbbell.fill")
-                        .foregroundStyle(Color.brand(\.magic))
+                        .foregroundStyle(Colors.primary)
                         .accessibilityHidden(true)
+                        .islandRoot()
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    RestCountdown(state: context.state, size: 22)
+                    RestCountdown(state: context.state, style: .title2.numeric)
+                        .islandRoot()
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     SetLine(state: context.state)
+                        .islandRoot()
                 }
             } compactLeading: {
                 Text(verbatim: "\(context.state.setNumber)/\(context.state.setCount)")
-                    .font(.brandNumber(size: 14))
+                    .bedrockType(.callout.numeric)
+                    .foregroundStyle(Colors.text)
+                    .islandRoot()
             } compactTrailing: {
-                RestCountdown(state: context.state, size: 14)
+                RestCountdown(state: context.state, style: .callout.numeric)
+                    .islandRoot()
             } minimal: {
-                if let interval = context.state.restInterval {
-                    ProgressView(timerInterval: interval, countsDown: true) {
-                        EmptyView()
-                    } currentValueLabel: {
-                        EmptyView()
-                    }
-                    .progressViewStyle(.circular)
-                    .tint(Color.brand(\.now))
-                } else {
-                    Image(systemName: "dumbbell.fill")
-                        .foregroundStyle(Color.brand(\.magic))
-                }
+                MinimalRest(state: context.state)
+                    .islandRoot()
             }
+        }
+    }
+}
+
+extension View {
+    /// Each Dynamic Island region is its own render root, and the island is always black, so
+    /// Bedrock's colours resolve to their dark values whatever the phone's appearance.
+    fileprivate func islandRoot() -> some View {
+        bedrockRoot()
+            .environment(\.colorScheme, .dark)
+    }
+}
+
+/// The rest ring when there's a rest running, otherwise the session's symbol.
+private struct MinimalRest: View {
+    let state: SessionActivityAttributes.ContentState
+
+    var body: some View {
+        if let interval = state.restInterval {
+            ProgressView(timerInterval: interval, countsDown: true) {
+                EmptyView()
+            } currentValueLabel: {
+                EmptyView()
+            }
+            .progressViewStyle(.circular)
+            .tint(Colors.accent)
+        } else {
+            Image(systemName: "dumbbell.fill")
+                .foregroundStyle(Colors.primary)
         }
     }
 }
@@ -56,7 +79,7 @@ private struct LockScreenView: View {
         HStack {
             SetLine(state: state)
             Spacer()
-            RestCountdown(state: state, size: 34)
+            RestCountdown(state: state, style: .display.numeric)
         }
     }
 }
@@ -65,15 +88,15 @@ private struct SetLine: View {
     let state: SessionActivityAttributes.ContentState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(verbatim: state.exercise)
-                .font(.headline)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
                 .lineLimit(1)
             if state.setCount > 0 {
                 Text(WidgetCopy.setOf(state.setNumber, of: state.setCount))
-                    .font(.subheadline)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
     }
@@ -81,16 +104,15 @@ private struct SetLine: View {
 
 private struct RestCountdown: View {
     let state: SessionActivityAttributes.ContentState
-    let size: CGFloat
+    let style: TypeStyle
 
     var body: some View {
         if let interval = state.restInterval {
             Text(timerInterval: interval, countsDown: true)
-                .font(.brandNumber(size: size))
-                .foregroundStyle(Color.brandText(\.now))
-                .monospacedDigit()
+                .bedrockType(style)
+                .foregroundStyle(Colors.accentText)
                 .multilineTextAlignment(.trailing)
-                .frame(maxWidth: size * 3.2)
+                .frame(maxWidth: style.size * 3.2)
                 .accessibilityLabel(Text(WidgetCopy.rest))
         }
     }

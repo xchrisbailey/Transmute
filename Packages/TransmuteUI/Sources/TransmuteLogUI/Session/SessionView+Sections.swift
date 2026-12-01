@@ -32,6 +32,7 @@ extension SessionView {
                 } label: {
                     Label {
                         Text(LogCopy.addSet)
+                            .bedrockType(.body)
                     } icon: {
                         Image(systemName: "plus")
                     }
@@ -60,6 +61,7 @@ extension SessionView {
                     } label: {
                         Label {
                             Text(guidance == .demo ? DemoCopy.watch : DemoCopy.showCues)
+                                .bedrockType(.callout)
                         } icon: {
                             Image(systemName: guidance == .demo ? "play.rectangle" : "text.book.closed")
                         }

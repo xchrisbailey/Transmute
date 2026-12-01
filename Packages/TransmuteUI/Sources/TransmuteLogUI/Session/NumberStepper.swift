@@ -18,12 +18,12 @@ struct NumberStepper: View {
     var body: some View {
         Group {
             if stacks {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s2) {
                     nameLabel
-                    HStack(spacing: 12) { controls }
+                    HStack(spacing: Space.s3) { controls }
                 }
             } else {
-                HStack(spacing: 12) {
+                HStack(spacing: Space.s3) {
                     nameLabel
                         .frame(maxWidth: .infinity, alignment: .leading)
                     controls
@@ -45,8 +45,8 @@ struct NumberStepper: View {
 
     private var nameLabel: some View {
         label
-            .brandFont(.label)
-            .foregroundStyle(Color.brandText(\.subtext))
+            .bedrockType(.caption)
+            .foregroundStyle(Colors.textMuted)
     }
 
     @ViewBuilder private var controls: some View {
@@ -58,15 +58,16 @@ struct NumberStepper: View {
         }
         .focused($isFocused)
         .multilineTextAlignment(.center)
-        .brandNumberFont(size: 22, relativeTo: .title2)
+        .bedrockType(.title2.numeric)
+        .foregroundStyle(Colors.text)
         .frame(minWidth: 64, maxWidth: stacks ? .infinity : 96)
         #if os(iOS)
             .keyboardType(fractionDigits > 0 ? .decimalPad : .numberPad)
         #endif
         if let unit {
             Text(verbatim: unit)
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
                 .accessibilityHidden(true)
         }
         button("plus", by: step)
@@ -77,9 +78,9 @@ struct NumberStepper: View {
             nudge(by: delta)
         } label: {
             Image(systemName: "\(symbol).circle.fill")
-                .font(.title)
+                .bedrockType(.title1)
                 .frame(minWidth: 44, minHeight: 44)
-                .foregroundStyle(Color.brand(\.surface1), Color.brand(\.ink))
+                .foregroundStyle(Colors.bgMuted, Colors.text)
         }
         .buttonStyle(.borderless)
         .accessibilityHidden(true)

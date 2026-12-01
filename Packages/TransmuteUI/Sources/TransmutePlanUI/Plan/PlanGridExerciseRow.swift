@@ -24,31 +24,31 @@ struct PlanGridExerciseRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s0) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                 Text(verbatim: name)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.text)
                     .fixedSize(horizontal: false, vertical: true)
                 if planned.supersetGroup != nil {
                     Image(systemName: "link")
-                        .font(.caption)
-                        .foregroundStyle(Color.brandText(\.magic))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.primary)
                         .accessibilityLabel(Text(PlanCopy.superset))
                 }
             }
             Text(verbatim: SetTargets(planned.orderedSets).summary(units: units, showing: effort))
-                .brandNumberFont(size: 12, relativeTo: .caption)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.caption.numeric)
+                .foregroundStyle(Colors.textMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
-        .padding(.horizontal, 6)
-        .background(Color.brand(\.surface0).opacity(0.5), in: .rect(cornerRadius: 6))
+        .padding(.vertical, Space.s1)
+        .padding(.horizontal, Space.s2)
+        .background(Colors.bgSubtle, in: .rect(cornerRadius: Radius.sm))
         .overlay {
             if isTargeted {
-                RoundedRectangle(cornerRadius: 6)
-                    .strokeBorder(Color.brand(\.magic), lineWidth: 2)
+                RoundedRectangle(cornerRadius: Radius.sm)
+                    .strokeBorder(Colors.primary, lineWidth: 2)
             }
         }
         .contentShape(.rect)
@@ -57,9 +57,10 @@ struct PlanGridExerciseRow: View {
         }
         .draggable(PlanGridItem(day: day, in: plan, exercise: planned)) {
             Text(verbatim: name)
-                .brandFont(.label)
-                .padding(8)
-                .background(Color.brand(\.mantle), in: .rect(cornerRadius: 8))
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.text)
+                .padding(Space.s2)
+                .cardSurface()
         }
         .dropDestination(for: PlanGridItem.self) { items, _ in
             items.first?.drop(in: plan, week: day.week, weekday: day.weekday, onto: planned) ?? false
@@ -142,9 +143,12 @@ struct PlanGridTargetsEditor: View {
                 Stepper(value: sets, in: 1...12) {
                     LabeledContent {
                         Text(planned.orderedSets.count, format: .number)
-                            .brandNumberFont(size: 17)
+                            .bedrockType(.title3.numeric)
+                            .foregroundStyle(Colors.text)
                     } label: {
                         Text(PlanGridCopy.sets)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                 }
                 if let first = planned.orderedSets.first {
@@ -160,8 +164,8 @@ struct PlanGridTargetsEditor: View {
                 }
             } header: {
                 Text(verbatim: name)
-                    .brandFont(.exerciseTitle)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.title3)
+                    .foregroundStyle(Colors.text)
             }
         }
         .formStyle(.grouped)

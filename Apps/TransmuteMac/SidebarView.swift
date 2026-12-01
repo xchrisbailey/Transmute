@@ -64,21 +64,21 @@ struct SidebarView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s3) {
                 if let streakWeeks {
                     Label {
                         Text(Copy.streak(weeks: streakWeeks))
                     } icon: {
                         Image(systemName: "flame.fill")
                     }
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.now))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.accentText)
                 }
                 Divider()
                 ProfileFooter(profile: profile, action: onProfile)
             }
-            .padding(.horizontal, 12)
-            .padding(.bottom, 12)
+            .padding(.horizontal, Space.s3)
+            .padding(.bottom, Space.s3)
         }
     }
 }
@@ -101,17 +101,17 @@ private struct ProfileFooter: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s2) {
                 Image(systemName: "person.crop.circle")
-                    .font(.title2)
-                    .foregroundStyle(Color.brandText(\.subtext))
-                VStack(alignment: .leading, spacing: 2) {
+                    .bedrockType(.title2)
+                    .foregroundStyle(Colors.textMuted)
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Text(verbatim: accountName)
-                        .brandFont(.label)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.callout)
+                        .foregroundStyle(Colors.text)
                     Text(verbatim: detail)
-                        .font(.caption)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 Spacer(minLength: 0)
             }

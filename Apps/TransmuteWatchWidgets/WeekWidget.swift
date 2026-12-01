@@ -84,7 +84,7 @@ struct RectangularWeek: View {
                     .font(.body)
             }
             if glance.streakWeeks > 0 {
-                StreakLabel(weeks: glance.streakWeeks, size: 15)
+                StreakLabel(weeks: glance.streakWeeks, style: .body)
             }
         }
         .lineLimit(1)
