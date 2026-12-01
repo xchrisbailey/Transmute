@@ -28,13 +28,15 @@ import TransmuteCore
         }
 
         public var body: some View {
-            List(results) { exercise in
-                Button {
-                    onPick(exercise)
-                } label: {
-                    ExerciseRow(exercise: exercise)
+            BrandList {
+                ForEach(results) { exercise in
+                    Button {
+                        onPick(exercise)
+                    } label: {
+                        ExerciseRow(exercise: exercise)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
             .overlay {
                 if results.isEmpty {
@@ -112,15 +114,15 @@ public struct ExerciseRow: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             Text(verbatim: exercise.name)
-                .brandFont(.body)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             Text(verbatim: detail)
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.subtext))
+                .bedrockType(.callout)
+                .foregroundStyle(Colors.textMuted)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.s1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
@@ -143,5 +145,6 @@ public struct ExerciseRow: View {
                 .navigationTitle(Text(verbatim: "Swap exercise"))
         }
         .modelContainer(SampleData.previewFixture().container)
+        .bedrockRoot()
     }
 #endif

@@ -9,15 +9,18 @@ struct PrivacySection: View {
         Section {
             Label {
                 Text(SettingsDataCopy.privacy)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "hand.raised")
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .foregroundStyle(Colors.textMuted)
                     .accessibilityHidden(true)
             }
         } header: {
             Text(SettingsScreenCopy.paneData)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 }
@@ -42,8 +45,12 @@ struct TransferSections: View {
             }
         } header: {
             Text(SettingsDataCopy.export)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         } footer: {
             Text(SettingsDataCopy.exportNote)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
         .fileExporter(
             isPresented: $showsExporter, document: exported, contentType: exported?.kind.contentType ?? .json,
@@ -59,6 +66,7 @@ struct TransferSections: View {
             } label: {
                 Label {
                     Text(SettingsDataCopy.importFile)
+                        .bedrockType(.body)
                 } icon: {
                     Image(systemName: "square.and.arrow.down")
                 }
@@ -68,8 +76,12 @@ struct TransferSections: View {
             }
         } header: {
             Text(SettingsDataCopy.importTitle)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         } footer: {
             Text(SettingsDataCopy.importNote)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
         .fileImporter(isPresented: $showsImporter, allowedContentTypes: ImportKind.contentTypes) { result in
             if case .success(let url) = result { importFile(at: url) }
@@ -82,6 +94,7 @@ struct TransferSections: View {
         } label: {
             Label {
                 Text(label)
+                    .bedrockType(.body)
             } icon: {
                 Image(systemName: symbol)
             }
@@ -125,13 +138,14 @@ struct ImportReportView: View {
 
     var body: some View {
         Label {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 Text(report.heading)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
                 ForEach(report.lines.indices, id: \.self) { index in
                     Text(report.lines[index])
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.callout)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -161,9 +175,11 @@ struct DeleteSection: View {
             } label: {
                 Label {
                     Text(isDeleting ? SettingsDataCopy.deleting : SettingsDataCopy.deleteAll)
+                        .bedrockType(.body)
+                        .foregroundStyle(isDeleting ? AnyShapeStyle(.secondary) : AnyShapeStyle(Colors.dangerText))
                 } icon: {
                     Image(systemName: "trash")
-                        .foregroundStyle(Color.brandText(\.alert))
+                        .foregroundStyle(isDeleting ? AnyShapeStyle(.secondary) : AnyShapeStyle(Colors.danger))
                 }
             }
             .disabled(isDeleting)
@@ -191,8 +207,12 @@ struct DeleteSection: View {
             #endif
         } header: {
             Text(SettingsDataCopy.deleteTitle)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         } footer: {
             Text(SettingsDataCopy.deleteNote)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
     }
 
@@ -216,7 +236,7 @@ struct DeleteSection: View {
 
 #Preview {
     let container = SampleData.previewFixture().container
-    return Form {
+    return BrandForm {
         PrivacySection()
         TransferSections(profile: nil)
         DeleteSection()
@@ -225,4 +245,5 @@ struct DeleteSection: View {
         }
     }
     .modelContainer(container)
+    .bedrockRoot()
 }

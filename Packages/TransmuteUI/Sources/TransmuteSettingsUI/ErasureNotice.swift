@@ -19,15 +19,15 @@ public struct ErasureNotice: View {
 
     public var body: some View {
         if let outcome = stored.flatMap(ErasureOutcome.init(rawValue:)) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.s3) {
                 StatusRow(tone: outcome == .cloudFailed ? .problem : .good, text: outcome.message)
-                    .brandFont(.body)
                 HStack {
                     if outcome == .cloudFailed {
                         Button {
                             retry()
                         } label: {
                             Text(SettingsDataCopy.erasedRetry)
+                                .bedrockType(.body)
                         }
                         .disabled(isRetrying)
                     }
@@ -35,13 +35,14 @@ public struct ErasureNotice: View {
                         stored = nil
                     } label: {
                         Text(SettingsDataCopy.erasedDismiss)
+                            .bedrockType(.body)
                     }
                 }
                 .buttonStyle(.bordered)
             }
-            .padding()
+            .padding(Space.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.brand(\.mantle), in: .rect(cornerRadius: 16))
+            .cardSurface()
             .accessibilityElement(children: .contain)
         }
     }
@@ -58,5 +59,7 @@ public struct ErasureNotice: View {
 
 #Preview("iCloud failed") {
     UserDefaults.standard.set(ErasureOutcome.cloudFailed.rawValue, forKey: ErasureOutcome.defaultsKey)
-    return ErasureNotice().padding()
+    return ErasureNotice()
+        .padding(Space.s4)
+        .bedrockRoot()
 }

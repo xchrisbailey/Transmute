@@ -13,11 +13,14 @@
         }
 
         public var body: some View {
-            Form {
+            BrandForm {
                 Section {
                     Picker(selection: preset) {
                         ForEach(PlateInventory.Preset.allCases, id: \.self) { preset in
-                            Text(preset.label).tag(PlateInventory.Preset?.some(preset))
+                            Text(preset.label)
+                                .bedrockType(.body)
+                                .foregroundStyle(Colors.text)
+                                .tag(PlateInventory.Preset?.some(preset))
                         }
                     } label: {
                         EmptyView()
@@ -29,11 +32,17 @@
                         Text(PlateCopy.pounds).tag(UnitSystem.imperial)
                     } label: {
                         Text(PlateCopy.markedIn)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                 } header: {
                     Text(PlateCopy.presets)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 } footer: {
                     Text(PlateCopy.unitNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 Section {
                     Picker(selection: $inventory.barKind) {
@@ -42,11 +51,15 @@
                         }
                     } label: {
                         Text(PlateCopy.bar)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                     KitWeightField(
                         label: PlateCopy.barWeight, value: kit(\.barKg, set: { $0.setBarKg($1) }), units: units)
                 } header: {
                     Text(PlateCopy.bar)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 Section {
                     ForEach($inventory.plates) { $plate in
@@ -67,8 +80,12 @@
                     }
                 } header: {
                     Text(PlateCopy.plates)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 } footer: {
                     Text(PlateCopy.platesNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 Section {
                     KitWeightField(
@@ -82,8 +99,12 @@
                         value: kit(\.machineStepKg, set: { $0.machineStepKg = $1 }), units: units)
                 } header: {
                     Text(PlateCopy.steps)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 } footer: {
                     Text(PlateCopy.stepsNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             .navigationTitle(Text(PlateCopy.setup))
@@ -104,10 +125,12 @@
                         .frame(width: 14, height: 14)
                         .accessibilityHidden(true)
                     Text(verbatim: weight)
-                        .brandNumberFont(size: 17)
+                        .bedrockType(.title3.numeric)
+                        .foregroundStyle(Colors.text)
                     Spacer()
                     Text(PlateCopy.pairs(pairs))
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -167,16 +190,21 @@
                 HStack {
                     TextField(value: display, format: .number.precision(.fractionLength(0...2))) {
                         Text(label)
+                            .foregroundStyle(Colors.textSubtle)
                     }
                     .numericEntry()
                     .multilineTextAlignment(.trailing)
-                    .brandNumberFont(size: 17)
+                    .bedrockType(.title3.numeric)
+                    .foregroundStyle(Colors.text)
                     Text(verbatim: units.weightSymbol)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                         .accessibilityHidden(true)
                 }
             } label: {
                 Text(label)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             }
         }
 
@@ -194,5 +222,6 @@
         NavigationStack {
             PlateSetupView(inventory: $inventory)
         }
+        .bedrockRoot()
     }
 #endif

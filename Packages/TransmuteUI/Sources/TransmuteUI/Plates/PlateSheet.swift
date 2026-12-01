@@ -29,7 +29,7 @@
         public var body: some View {
             NavigationStack {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: Space.s5) {
                         weightStepper
                         if let exact = solution.exact {
                             loaded(exact)
@@ -37,9 +37,9 @@
                             choices
                         }
                     }
-                    .padding()
+                    .padding(Space.s4)
                 }
-                .background(Color.brand(\.base))
+                // No background of its own: at its medium height the sheet is system glass.
                 .navigationTitle(Text(PlateCopy.plates))
                 #if os(iOS)
                     .navigationBarTitleDisplayMode(.inline)
@@ -68,8 +68,8 @@
         private var weightStepper: some View {
             Stepper {
                 Text(verbatim: units.formatWeight(kg: targetKg))
-                    .brandNumberFont(size: 34, relativeTo: .largeTitle)
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.display.numeric)
+                    .foregroundStyle(Colors.text)
             } onIncrement: {
                 if let above = solution.above { targetKg = above.totalKg }
             } onDecrement: {
@@ -80,28 +80,29 @@
         }
 
         private func loaded(_ loading: PlateLoading) -> some View {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.s3) {
                 Text(PlateCopy.perSide(units(for: loading).weightSymbol))
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 BarDrawing(loading: loading)
                 if loading.isBarOnly {
                     Text(PlateCopy.justTheBar)
-                        .brandFont(.exerciseTitle)
+                        .bedrockType(.title3)
+                        .foregroundStyle(Colors.text)
                 } else {
                     Text(verbatim: PlateText.plates(loading, locale: units.locale))
-                        .brandNumberFont(size: 22, relativeTo: .title2)
-                        .foregroundStyle(Color.brand(\.ink))
+                        .bedrockType(.title2.numeric)
+                        .foregroundStyle(Colors.text)
                         .accessibilityHidden(true)
                 }
                 Text(PlateCopy.onBar(units.formatWeight(kg: loading.bar.kg)))
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
 
         private var choices: some View {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.s3) {
                 if solution.below == nil {
                     Text(PlateCopy.lighterThanBar(units.formatWeight(kg: calculator.bar.kg)))
                 } else if solution.above == nil {
@@ -116,7 +117,8 @@
                     choice(PlateCopy.heavier(units.formatWeight(kg: above.totalKg), plates: summary(above)), above)
                 }
             }
-            .brandFont(.body)
+            .bedrockType(.body)
+            .foregroundStyle(Colors.text)
         }
 
         private func choice(_ label: LocalizedStringResource, _ loading: PlateLoading) -> some View {
@@ -124,15 +126,15 @@
                 targetKg = loading.totalKg
             } label: {
                 Text(label)
-                    .brandFont(.body)
+                    .bedrockType(.body)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .background(Color.brand(\.surface0), in: .rect(cornerRadius: 12))
+                    .padding(.horizontal, Space.s4)
+                    .padding(.vertical, Space.s2)
+                    .background(Colors.bgSubtle, in: .rect(cornerRadius: Radius.md))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Color.brand(\.ink))
+            .foregroundStyle(Colors.text)
         }
 
         /// The plates in words, or "just the bar".
@@ -152,42 +154,41 @@
     struct BarDrawing: View {
         let loading: PlateLoading
         @Environment(\.locale) private var locale
+        /// Caption's size, scaled the same way, to keep each label's row the same height.
         @ScaledMetric(relativeTo: .caption) private var labelSize = 12
 
         var body: some View {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .center, spacing: 2) {
+                HStack(alignment: .center, spacing: Space.s1) {
                     Rectangle()
-                        .fill(Color.brand(\.overlay1))
+                        .fill(PlateStyle.bar)
                         .frame(width: 28, height: 8)
                     Rectangle()
-                        .fill(Color.brand(\.overlay1))
+                        .fill(PlateStyle.bar)
                         .frame(width: 8, height: 30)
                     ForEach(Array(loading.perSide.enumerated()), id: \.offset) { _, plate in
                         plateView(plate)
                     }
                     Rectangle()
-                        .fill(Color.brand(\.overlay1))
+                        .fill(PlateStyle.bar)
                         .frame(width: 24, height: 8)
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, Space.s1)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(description))
         }
 
         private func plateView(_ plate: Double) -> some View {
-            VStack(spacing: 4) {
+            VStack(spacing: Space.s1) {
                 Color.clear.frame(height: labelSize * 1.4)
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: Radius.xs)
                     .fill(PlateStyle.color(kg: kg(plate)))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 4).strokeBorder(Color.brand(\.crust), lineWidth: 1)
-                    }
+                    .strokeBorder(Colors.bgSubtle, lineWidth: 1)
                     .frame(width: 22, height: PlateStyle.height(kg: kg(plate)))
                 Text(verbatim: PlateText.weight(plate, locale: locale))
-                    .font(.brandNumber(size: labelSize, relativeTo: .caption))
-                    .foregroundStyle(Color.brand(\.ink))
+                    .bedrockType(.caption.numeric)
+                    .foregroundStyle(Colors.text)
                     .fixedSize()
                     .frame(height: labelSize * 1.4)
             }
@@ -209,17 +210,20 @@
     }
 
     /// How plates are drawn. Colours loosely follow the competition code (red 25, blue 20,
-    /// green 10, light change plates) using brand roles; gold is kept for records, so 15s are
-    /// pink rather than yellow.
+    /// green 10, light change plates) from Bedrock's illustration ramps, not its signal colours,
+    /// since a red plate isn't an error; gold is kept for records, so 15s are pink rather than
+    /// yellow.
     enum PlateStyle {
+        static let bar = Palette.paper500
+
         static func color(kg: Double) -> Color {
             switch kg {
-            case 22...: Color.brand(\.alert)
-            case 18..<22: Color.brand(\.sparkleLavender)
-            case 13..<18: Color.brand(\.sparklePink)
-            case 8..<13: Color.brand(\.done)
-            case 4..<8: Color.brand(\.subtext)
-            default: Color.brand(\.overlay0)
+            case 22...: Palette.crimson500
+            case 18..<22: Palette.violet500
+            case 13..<18: Palette.rose300
+            case 8..<13: Palette.sage500
+            case 4..<8: Palette.paper600
+            default: Palette.paper400
             }
         }
 
@@ -236,5 +240,6 @@
                 targetKg: $kg, inventory: PlateInventory(.commercialGym, system: .metric), units: Units(all: .metric)
             )
         }
+        .bedrockRoot()
     }
 #endif

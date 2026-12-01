@@ -15,19 +15,24 @@
         }
 
         public var body: some View {
-            Form {
+            BrandForm {
                 Section {
                     incrementPicker(.upper, label: ProgressionCopy.upperBody)
                     incrementPicker(.lower, label: ProgressionCopy.lowerBody)
                 } header: {
                     Text(ProgressionCopy.increments)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 } footer: {
                     Text(ProgressionCopy.incrementsNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 Section {
                     if profile.progression.heldExerciseIDs.isEmpty {
                         Text(ProgressionCopy.noneHeld)
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.textMuted)
                     }
                     ForEach(profile.progression.heldExerciseIDs, id: \.self) { exerciseID in
                         heldRow(exerciseID)
@@ -39,8 +44,12 @@
                     }
                 } header: {
                     Text(ProgressionCopy.held)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 } footer: {
                     Text(ProgressionCopy.heldNote)
+                        .bedrockType(.caption)
+                        .foregroundStyle(Colors.textMuted)
                 }
             }
             .navigationTitle(Text(ProgressionCopy.title))
@@ -54,11 +63,14 @@
             Picker(selection: increment(region)) {
                 ForEach(ProgressionSettings.incrementChoices(for: system), id: \.self) { value in
                     Text(verbatim: Units(all: system).formatIncrement(value))
-                        .brandNumberFont(size: 17)
+                        .bedrockType(.title3.numeric)
+                        .foregroundStyle(Colors.text)
                         .tag(value)
                 }
             } label: {
                 Text(label)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             }
         }
 
@@ -66,11 +78,14 @@
             let name = name(of: exerciseID)
             return HStack {
                 Text(verbatim: name)
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
                 Spacer()
                 Button {
                     release(exerciseID)
                 } label: {
                     Text(ProgressionCopy.letItProgress)
+                        .bedrockType(.body)
                 }
                 .buttonStyle(.borderless)
                 .frame(minHeight: 44)
@@ -106,5 +121,6 @@
             ProgressionSettingsView(profile: fixture.profile)
         }
         .modelContainer(fixture.container)
+        .bedrockRoot()
     }
 #endif

@@ -79,6 +79,8 @@ struct HealthSections: View {
                 }
             } header: {
                 Text(SettingsStatusCopy.healthSaving)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             Section {
                 ForEach(HealthAccessScope.allCases, id: \.self) { scope in
@@ -87,8 +89,12 @@ struct HealthSections: View {
                 }
             } header: {
                 Text(SettingsStatusCopy.healthReading)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             } footer: {
                 Text(SettingsStatusCopy.readNote)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             // Coming back from the Health app, the answers may have changed.
             .task(id: scenePhase) { status = await health.accessStatus() }
@@ -97,9 +103,12 @@ struct HealthSections: View {
                     if let url = URL(string: "x-apple-health://") { openURL(url) }
                 } label: {
                     Text(SettingsStatusCopy.openHealth)
+                        .bedrockType(.body)
                 }
             } footer: {
                 Text(SettingsStatusCopy.healthChangeNote)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         } else {
             Section {
@@ -110,6 +119,8 @@ struct HealthSections: View {
                 #endif
             } header: {
                 Text(SettingsStatusCopy.health)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
     }
@@ -151,15 +162,18 @@ struct CloudSection: View {
             }
         } header: {
             Text(SettingsStatusCopy.cloud)
+                .bedrockType(.caption)
+                .foregroundStyle(Colors.textMuted)
         }
         .task(id: scenePhase) { status = await TransmuteStore.cloudSyncStatus(of: context.container) }
     }
 }
 
 #Preview {
-    Form {
+    BrandForm {
         HealthSections()
         CloudSection()
     }
     .modelContainer(SampleData.emptyPreviewContainer())
+    .bedrockRoot()
 }

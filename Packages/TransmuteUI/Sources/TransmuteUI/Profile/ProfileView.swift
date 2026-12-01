@@ -16,7 +16,7 @@
         }
 
         public var body: some View {
-            Form {
+            BrandForm {
                 BodySection(draft: $draft, units: units)
                 ExperienceSection(draft: $draft, units: units)
                 GoalSection(draft: $draft)
@@ -31,6 +31,8 @@
                         ProgressionSettingsView(profile: profile)
                     } label: {
                         Text(ProgressionCopy.title)
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                     }
                 }
                 bodyweightHistory
@@ -77,16 +79,22 @@
                 let entries = (profile.bodyweights ?? []).sorted { $0.date > $1.date }
                 if entries.isEmpty {
                     Text(ProfileCopy.noWeights)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                 }
                 ForEach(entries) { entry in
                     LabeledContent {
                         Text(verbatim: units.formatWeight(kg: entry.kg))
-                            .brandNumberFont(size: 17)
+                            .bedrockType(.title3.numeric)
+                            .foregroundStyle(Colors.text)
                     } label: {
                         Text(entry.date, format: .dateTime.day().month().year())
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.text)
                         if entry.healthKitSampleID != nil {
                             Text(ProfileCopy.fromHealth)
+                                .bedrockType(.callout)
+                                .foregroundStyle(Colors.textMuted)
                         }
                     }
                     .swipeActions {
@@ -103,6 +111,7 @@
                     } label: {
                         Label {
                             Text(ProfileCopy.importFromHealth)
+                                .bedrockType(.body)
                         } icon: {
                             Image(systemName: "heart.fill")
                         }
@@ -110,6 +119,8 @@
                 }
             } header: {
                 Text(ProfileCopy.bodyweight)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
 
@@ -148,5 +159,6 @@
             ProfileView(profile: fixture.profile)
         }
         .modelContainer(fixture.container)
+        .bedrockRoot()
     }
 #endif

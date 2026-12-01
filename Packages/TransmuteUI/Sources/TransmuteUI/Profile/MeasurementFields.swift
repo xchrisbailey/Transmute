@@ -13,16 +13,21 @@
                 HStack {
                     TextField(value: display, format: .number.precision(.fractionLength(0...1))) {
                         Text(label)
+                            .foregroundStyle(Colors.textSubtle)
                     }
                     .numericEntry()
                     .multilineTextAlignment(.trailing)
-                    .brandNumberFont(size: 17)
+                    .bedrockType(.title3.numeric)
+                    .foregroundStyle(Colors.text)
                     Text(verbatim: units.weightSymbol)
-                        .foregroundStyle(Color.brandText(\.subtext))
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.textMuted)
                         .accessibilityHidden(true)
                 }
             } label: {
                 Text(label)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         }
 
@@ -46,40 +51,51 @@
                     HStack {
                         TextField(value: $cm, format: .number.precision(.fractionLength(0))) {
                             Text(ProfileCopy.height)
+                                .foregroundStyle(Colors.textSubtle)
                         }
                         .numericEntry()
                         .multilineTextAlignment(.trailing)
-                        .brandNumberFont(size: 17)
+                        .bedrockType(.title3.numeric)
+                        .foregroundStyle(Colors.text)
                         Text(verbatim: "cm")
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.textMuted)
                             .accessibilityHidden(true)
                     }
                 case .imperial:
                     HStack {
                         TextField(value: feet, format: .number) {
                             Text(ProfileCopy.feet)
+                                .foregroundStyle(Colors.textSubtle)
                         }
                         .numericEntry()
                         .multilineTextAlignment(.trailing)
-                        .brandNumberFont(size: 17)
+                        .bedrockType(.title3.numeric)
+                        .foregroundStyle(Colors.text)
                         .accessibilityLabel(Text(ProfileCopy.feet))
                         Text(verbatim: "ft")
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.textMuted)
                             .accessibilityHidden(true)
                         TextField(value: inches, format: .number) {
                             Text(ProfileCopy.inches)
+                                .foregroundStyle(Colors.textSubtle)
                         }
                         .numericEntry()
                         .multilineTextAlignment(.trailing)
-                        .brandNumberFont(size: 17)
+                        .bedrockType(.title3.numeric)
+                        .foregroundStyle(Colors.text)
                         .accessibilityLabel(Text(ProfileCopy.inches))
                         Text(verbatim: "in")
-                            .foregroundStyle(Color.brandText(\.subtext))
+                            .bedrockType(.body)
+                            .foregroundStyle(Colors.textMuted)
                             .accessibilityHidden(true)
                     }
                 }
             } label: {
                 Text(ProfileCopy.height)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         }
 
