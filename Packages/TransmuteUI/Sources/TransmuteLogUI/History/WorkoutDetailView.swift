@@ -32,14 +32,18 @@ struct WorkoutDetailView: View {
             Section {
                 TextField(text: $workout.title) {
                     Text(HistoryCopy.editTitle)
+                        .foregroundStyle(Colors.textSubtle)
                 }
-                .brandFont(.exerciseTitle)
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
                 DatePicker(selection: $workout.startedAt) {
                     Text(HistoryCopy.started)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 Text(planLine)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
                 WorkoutRow(workout: workout, units: units, hasGold: false, showsTitle: false)
             }
             ForEach(workout.orderedExercises) { exercise in
@@ -48,9 +52,14 @@ struct WorkoutDetailView: View {
             Section {
                 TextField(text: $workout.notes, axis: .vertical) {
                     Text(LogCopy.workoutNotes)
+                        .foregroundStyle(Colors.textSubtle)
                 }
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             } header: {
                 Text(LogCopy.workoutNotes)
+                    .bedrockType(.caption)
+                    .foregroundStyle(Colors.textMuted)
             }
             Section {
                 Button(role: .destructive) {
@@ -61,6 +70,8 @@ struct WorkoutDetailView: View {
                     }
                 } label: {
                     Text(HistoryCopy.delete)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.dangerText)
                         .frame(minHeight: 44)
                 }
             }
@@ -132,18 +143,20 @@ struct WorkoutDetailView: View {
             }
             if !exercise.notes.isEmpty {
                 Text(verbatim: exercise.notes)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
             }
             NavigationLink {
                 ExerciseHistoryView(exerciseID: exercise.exerciseID, name: name, units: units)
             } label: {
                 Text(HistoryCopy.exerciseHistory)
+                    .bedrockType(.body)
+                    .foregroundStyle(Colors.text)
             }
         } header: {
             Text(verbatim: name)
-                .brandFont(.exerciseTitle)
-                .foregroundStyle(Color.brand(\.ink))
+                .bedrockType(.title3)
+                .foregroundStyle(Colors.text)
                 .textCase(nil)
         }
     }
@@ -176,39 +189,39 @@ struct PastSetRow: View {
     @Environment(\.effortDisplay) private var effort
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             HStack {
                 Text(verbatim: set.isWarmUp ? "W" : "\(number)")
-                    .brandNumberFont(size: 17)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.title3.numeric)
+                    .foregroundStyle(Colors.textMuted)
                     .frame(width: 44, alignment: .leading)
                 ForEach(SetColumn.columns(for: tracking), id: \.self) { column in
                     Text(verbatim: column.value(of: set, units: units))
-                        .brandNumberFont(size: 18)
-                        .foregroundStyle(gold.isEmpty ? Color.brand(\.ink) : Color.brandText(\.gold))
+                        .bedrockType(.title3.numeric)
+                        .foregroundStyle(gold.isEmpty ? Colors.text : Colors.rewardText)
                         .frame(maxWidth: .infinity)
                 }
                 Image(systemName: gold.isEmpty ? "pencil" : "medal.fill")
-                    .foregroundStyle(gold.isEmpty ? Color.brandText(\.subtext) : Color.brand(\.gold))
+                    .foregroundStyle(gold.isEmpty ? Colors.textMuted : Colors.reward)
                     .frame(width: 44)
             }
             if effort.showsRPE, let rpe = set.rpe {
                 Text(verbatim: "RPE \(rpe.formatted(.number.precision(.fractionLength(0...1))))")
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout.numeric)
+                    .foregroundStyle(Colors.textMuted)
             }
             if !gold.isEmpty {
                 Text(
                     verbatim: gold.map { String(localized: RecordFormat.label($0, units: units)) }.joined(
                         separator: " · ")
                 )
-                .brandFont(.label)
-                .foregroundStyle(Color.brandText(\.gold))
+                .bedrockType(.callout)
+                .foregroundStyle(Colors.rewardText)
             }
             if !set.notes.isEmpty {
                 Text(verbatim: set.notes)
-                    .brandFont(.label)
-                    .foregroundStyle(Color.brandText(\.subtext))
+                    .bedrockType(.callout)
+                    .foregroundStyle(Colors.textMuted)
             }
         }
         .contentShape(.rect)
@@ -226,14 +239,19 @@ struct LoggedSetEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            BrandForm {
                 SetEditor(set: set, tracking: tracking, equipment: [], units: units, plates: nil, timers: false) {}
                 Toggle(isOn: $set.isWarmUp) {
                     Text(LogCopy.warmUp)
+                        .bedrockType(.body)
+                        .foregroundStyle(Colors.text)
                 }
                 TextField(text: $set.notes, axis: .vertical) {
                     Text(LogCopy.notes)
+                        .foregroundStyle(Colors.textSubtle)
                 }
+                .bedrockType(.body)
+                .foregroundStyle(Colors.text)
             }
             .navigationTitle(Text(HistoryCopy.editSet))
             .toolbar {
