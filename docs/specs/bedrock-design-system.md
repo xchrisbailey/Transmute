@@ -48,7 +48,7 @@ Every screen on iPhone, Mac and Apple Watch, and every widget, Live Activity and
 
 **Dependency.**
 
-- TransmuteUI depends on the `Bedrock` Swift package from github.com/xchrisbailey/bedrock. Until Bedrock PR #4 (watchOS support, the `reward` colours, the `hero` style, `.numeric` type styles, `FontSet.monoOnly`, `Font.bedrock` and Bold Text) merges, the dependency is pinned to revision `13eff2a4ad70987271078ef66e595b6ad305b7f2` on its branch. Before this spec reaches `main`, the pin moves to a commit reachable from Bedrock's `main` (PR #4 merges with a merge commit, so the pinned commit stays reachable either way).
+- TransmuteUI depends on the `Bedrock` Swift package from github.com/xchrisbailey/bedrock. Until Bedrock PR #4 (watchOS support, the `reward` colours, the `hero` style, `.numeric` type styles, `FontSet.monoOnly`, `Font.bedrock` and Bold Text) merges, the dependency is pinned to revision `b1905315780c91fc30381c0bcd17eb06a71c5abb` on its branch. Before this spec reaches `main`, the pin moves to a commit reachable from Bedrock's `main` (PR #4 merges with a merge commit, so the pinned commit stays reachable either way).
 - Every app target and extension already reaches TransmuteUI, so none adds Bedrock directly.
 - Bedrock is private on GitHub. Local builds resolve it with the developer's git credentials. Xcode Cloud needs access granted to `xchrisbailey/bedrock` too; that is a step for Chris, documented in `docs/TESTFLIGHT.md`.
 

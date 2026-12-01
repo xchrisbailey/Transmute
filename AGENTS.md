@@ -314,7 +314,7 @@ Apps on iOS 26 / macOS 26 or later use Liquid Glass for every floating control l
 ### watchOS
 
 - Bedrock's tokens build for watchOS. The watch is always dark: `Colors` resolve to their dark values, and `Colors.bg` is true black. Platters and cards use `Colors.bgSurface`.
-- Words use the system font (SF Compact). Apply `.bedrockFontSet(FontSet.geist.monoOnly)` (or `.katagami.monoOnly`) at the watch app root, so `.numeric` styles keep the set's figures.
+- Words use the system font (SF Compact) at the watch's own text-style sizes; `.bedrockType` does this for any role without a family. Apply `.bedrockFontSet(FontSet.geist.monoOnly)` (or `.katagami.monoOnly`) at the watch app root, so `.numeric` styles keep the set's figures.
 - Prefer the system's watch controls and layouts: `List`, `NavigationStack`, `TabView` with `.verticalPage`, `.toolbar`. watchOS 26 controls and toolbars are glass on their own; the Liquid Glass rules above apply. Keep one glanceable number per screen, in `.hero.numeric`.
 
 # Never
