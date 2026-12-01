@@ -126,21 +126,18 @@ struct WatchRecordToast: View {
     var body: some View {
         HStack(spacing: Space.s2) {
             Image(systemName: "medal.fill")
-                .foregroundStyle(Colors.reward)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.s0) {
                 Text(WatchCopy.newRecord)
                     .bedrockType(.callout)
-                    .foregroundStyle(Colors.text)
                 Text(verbatim: "\(String(localized: RecordFormat.label(mark, units: units))) · \(value)")
                     .bedrockType(.caption.numeric)
-                    .foregroundStyle(Colors.rewardText)
             }
         }
+        .foregroundStyle(Colors.onReward)
         .padding(.horizontal, Space.s3)
         .padding(.vertical, Space.s2)
-        .background(Colors.bgSurface, in: .capsule)
-        .overlay(Capsule().strokeBorder(Colors.reward, lineWidth: 1.5))
+        .background(Colors.reward, in: .capsule)
         .accessibilityElement(children: .combine)
     }
 
