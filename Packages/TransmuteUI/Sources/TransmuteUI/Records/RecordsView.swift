@@ -66,7 +66,7 @@ public struct RecordsView: View {
                             .foregroundStyle(Colors.text)
                     } icon: {
                         Image(systemName: "medal")
-                            .foregroundStyle(Colors.textMuted)
+                            .foregroundStyle(Colors.accent)
                     }
                 } description: {
                     Text(RecordCopy.empty)

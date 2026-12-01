@@ -221,7 +221,7 @@ struct LogTableRow: Identifiable {
             } else {
                 ContentUnavailableView {
                     Image(systemName: "flask")
-                        .foregroundStyle(Colors.primary)
+                        .foregroundStyle(Colors.accent)
                 } description: {
                     Text(Copy.emptyLog)
                         .bedrockType(.body)
