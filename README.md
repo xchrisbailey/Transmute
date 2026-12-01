@@ -8,9 +8,9 @@ By srcery.
 
 | Path | What lives there |
 |---|---|
-| `Packages/TransmuteCore` | SwiftData models, units, the exercise library (`Resources/exercises.json`, see `CATALOG.md`), progression, PRs, brand tokens. No UI. |
+| `Packages/TransmuteCore` | SwiftData models, units, the exercise library (`Resources/exercises.json`, see `CATALOG.md`), progression, PRs. No UI. |
 | `Packages/TransmuteIntelligence` | `IntelligenceService` and its Foundation Models implementation: availability, guardrail instructions, context budgeting, the library tool and schema constraints that keep the AI to real exercises. |
-| `Packages/TransmuteUI` | Shared SwiftUI components and brand fonts (`TransmuteUI`), plus the iPhone and Mac screens that brew and edit plans (`TransmutePlanUI`). |
+| `Packages/TransmuteUI` | Shared SwiftUI components and the Bedrock design system through its `DesignSystem` group (`TransmuteUI`), plus the screens that brew and edit plans (`TransmutePlanUI`), log and review workouts (`TransmuteLogUI`) and hold settings (`TransmuteSettingsUI`). Bedrock is a private Swift package pinned to a revision in `Packages/TransmuteUI/Package.swift`; `ci_scripts/Package.resolved` pins the same revision for Xcode Cloud. |
 | `Apps/TransmuteiOS` | iPhone app. |
 | `Apps/TransmuteWatch` | Apple Watch app, embedded in the iPhone app. |
 | `Apps/TransmuteMac` | Mac app. |
@@ -19,14 +19,14 @@ By srcery.
 | `Apps/IntentsShared` | App Intents and App Shortcuts for Siri, Shortcuts and Spotlight, shared by the apps; the iPhone widget extension compiles the one its Control Center button runs. |
 | `Apps/Shared` | Asset catalog and the `Localizable.xcstrings` String Catalog used by all three apps. |
 | `Config` | Shared build settings and local signing overrides. |
-| `Brand` | SVG masters of the mark and wordmark. See `Brand/README.md`. |
+| `Brand` | The Crucible app icon art, the mark, and the wordmarks (Catppuccin and Bedrock). See `Brand/README.md`. |
 | `Resources/Fonts` | Geist and Geist Mono (SIL OFL), bundled by every app. |
 
 Requires Xcode 27 and the iOS 27, watchOS 27 and macOS 27 SDKs.
 
 ## Getting started
 
-The Xcode project is generated from `project.yml` and isn't checked in.
+The Xcode project is generated from `project.yml` and isn't checked in. Resolving packages fetches Bedrock from the private `xchrisbailey/bedrock` repository, so your git credentials need access to it.
 
 ```bash
 brew install xcodegen swiftlint
@@ -58,7 +58,7 @@ git config core.hooksPath scripts/hooks
 
 ## Product page
 
-The dependency-free public site lives in `site/`; it has no build step or external assets.
+The dependency-free public site lives in `site/`; it has no build step or external assets. It uses Bedrock: `site/assets/bedrock/design.css` is Bedrock's `dist/web/design.css`, copied unedited from the commit TransmuteUI pins, and `site.css` takes its colours, type styles, spacing and radii from its `--bedrock-*` variables; only the marketing headline sizes are its own. When the pin moves, copy that commit's `dist/web/design.css` over it and rerun the checks below. Light and dark follow the OS.
 
 ```bash
 python3 -m http.server 8080 --directory site
@@ -66,7 +66,7 @@ python3 scripts/test-site.py
 ```
 
 Open `http://localhost:8080`. The integration check validates local assets, anchors,
-project-relative URLs, metadata and essential semantics. In a browser, also check the
+project-relative URLs, metadata, essential semantics and that `site.css` has no colour literals. In a browser, also check the
 example set logger with the keyboard, reset/completion states, JavaScript disabled,
 reduced motion and layouts at 1440, 768 and 390px. UI fragments are illustrative,
 not app screenshots; the workout values are examples, not training advice.
@@ -81,7 +81,9 @@ The “Follow development” links intentionally point to the repository while t
 is in early development. When a real public release exists, replace those links and
 their labels together, update availability copy, and rerun the integrity/browser checks.
 Keep canonical/social metadata in sync if the hosting address changes. Fonts are
-bundled under the SIL OFL (`site/assets/fonts/OFL.txt`); marks come from `Brand/`.
+bundled under the SIL OFL (`site/assets/fonts/OFL.txt`). The wordmarks and social card
+come from `scripts/render-brand.swift` and the icons from `Apps/Shared/AppIcon.icon`;
+`Brand/README.md` has the commands.
 
 ## Native releases
 

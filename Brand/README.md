@@ -6,13 +6,15 @@ Masters for the Transmute mark and wordmark. The source of truth is the brand bo
 |---|---|
 | `mark-mocha.svg`, `mark-latte.svg` | Mark A, the kettlebell crucible, on dark (Mocha) and light (Latte). 64×64. |
 | `wordmark-mocha.svg`, `wordmark-latte.svg` | `transmute` in Geist ExtraBold, outlined, tracking −0.045em, with the mauve-filled u, the sparkles and the peach `_`. |
+| `wordmark-bedrock-light.svg`, `wordmark-bedrock-dark.svg` | The same wordmark in Bedrock's colours: letters `text`, the filled u and the dot `primary`, the ring and the `_` `accent`. The product page uses these. |
 | `icon/crucible.png` | Crucible, the app icon's artwork: an indigo cast-iron kettlebell with a copper inlay, 1024px on a transparent background. The master for the layer in `Apps/Shared/AppIcon.icon`. |
 | `icon/preview-light.png`, `icon/preview-dark.png` | The artwork on the icon's paper and graphite fills, before Icon Composer applies masks and effects. |
 
-The mark and wordmark are still the earlier Catppuccin artwork; the app icon is Crucible, in Bedrock's colours. `scripts/render-brand.swift` regenerates the wordmarks:
+The Mark image and the Mocha and Latte wordmarks are still the earlier Catppuccin artwork; the app icon is Crucible, in Bedrock's colours. `scripts/render-brand.swift` regenerates all four wordmarks and the product page's social card, `site/assets/social.png`. It reads Bedrock's colours from `site/assets/bedrock/design.css`, so refresh that copy first when the Bedrock pin moves. Copy the two Bedrock wordmarks into `site/assets/` after rendering them.
 
 ```bash
 swift scripts/render-brand.swift
+cp Brand/wordmark-bedrock-*.svg site/assets/
 ```
 
 Geist and Geist Mono live in `Resources/Fonts` under the SIL Open Font License (`Resources/Fonts/OFL.txt`).
@@ -37,3 +39,12 @@ ictool="/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents
 ```
 
 Platforms are `iOS`, `macOS` and `watchOS`. Renditions are `Default`, `Dark`, `TintedDark`, `TintedLight`, `ClearDark` and `ClearLight`.
+
+The product page's favicon and Apple touch icon are the same render at 512 and 180px. Regenerate them when the icon changes:
+
+```bash
+for size in 512 180; do
+  "$ictool" Apps/Shared/AppIcon.icon --export-image --output-file site/assets/icon-$size.png \
+    --platform iOS --rendition Default --width $size --height $size --scale 1
+done
+```
