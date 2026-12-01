@@ -108,7 +108,7 @@ struct PlanDayView: View {
                     // A list row tints a label's icon, here primary on a primary button, where it
                     // vanishes and leaves the title looking off centre.
                     .labelStyle(.titleAndIcon)
-                    .foregroundStyle(Colors.onPrimary)
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)

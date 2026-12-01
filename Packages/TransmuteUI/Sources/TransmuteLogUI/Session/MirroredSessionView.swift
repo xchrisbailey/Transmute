@@ -269,7 +269,7 @@ public struct MirroredSessionView: View {
         Button(action: action) {
             Text(title)
                 .bedrockType(.title3)
-                .foregroundStyle(Colors.onPrimary)
+                .primaryButtonLabel()
                 .frame(maxWidth: .infinity, minHeight: 52)
         }
         .buttonStyle(.borderedProminent)

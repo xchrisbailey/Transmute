@@ -92,6 +92,7 @@
                     demo.beginReport()
                 } label: {
                     Text(DemoCopy.report)
+                        .foregroundStyle(Colors.primaryText)
                 }
                 .buttonStyle(.bordered)
                 .frame(minHeight: 44)
@@ -158,7 +159,7 @@
                 demo.openReport()
             } label: {
                 Text(DemoCopy.reportOpen)
-                    .foregroundStyle(Colors.onPrimary)
+                    .primaryButtonLabel()
             }
             .buttonStyle(.borderedProminent)
             .frame(minHeight: 44)
@@ -166,6 +167,7 @@
                 demo.copyReport()
             } label: {
                 Text(DemoCopy.reportCopy)
+                    .foregroundStyle(Colors.primaryText)
             }
             .buttonStyle(.bordered)
             .frame(minHeight: 44)

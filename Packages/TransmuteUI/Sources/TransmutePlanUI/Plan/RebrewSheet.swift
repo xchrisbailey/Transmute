@@ -65,10 +65,7 @@ public struct RebrewSheet: View {
                         } label: {
                             Text(Copy.rebrew)
                                 .bedrockType(.body)
-                                .foregroundStyle(
-                                    status.availability.canGenerate
-                                        ? AnyShapeStyle(Colors.onPrimary) : AnyShapeStyle(.secondary)
-                                )
+                                .primaryButtonLabel()
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)

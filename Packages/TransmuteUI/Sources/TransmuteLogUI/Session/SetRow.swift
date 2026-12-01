@@ -230,11 +230,10 @@ struct SetRow: View {
         Button(role: .destructive, action: onRemove) {
             Label {
                 Text(LogCopy.removeSet)
-                    .foregroundStyle(Colors.dangerText)
             } icon: {
                 Image(systemName: "minus.circle")
-                    .foregroundStyle(Colors.danger)
             }
+            .destructiveButtonLabel()
         }
     }
 

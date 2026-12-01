@@ -151,7 +151,7 @@
                 } label: {
                     Text(ProfileCopy.continueButton)
                         .bedrockType(.body)
-                        .foregroundStyle(canContinue ? AnyShapeStyle(Colors.onPrimary) : AnyShapeStyle(.secondary))
+                        .primaryButtonLabel()
                         .frame(minWidth: 88, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
@@ -273,7 +273,7 @@
                     } label: {
                         Text(ProfileCopy.getStarted)
                             .bedrockType(.body)
-                            .foregroundStyle(Colors.onPrimary)
+                            .primaryButtonLabel()
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
@@ -305,7 +305,7 @@
                     } label: {
                         Text(Copy.brewPlan)
                             .bedrockType(.body)
-                            .foregroundStyle(Colors.onPrimary)
+                            .primaryButtonLabel()
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)

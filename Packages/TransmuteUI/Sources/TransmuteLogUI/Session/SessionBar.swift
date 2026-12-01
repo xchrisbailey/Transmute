@@ -43,7 +43,7 @@ struct SessionBar: View {
                         Image(systemName: "checkmark")
                     }
                     .bedrockType(.title3)
-                    .foregroundStyle(Colors.onPrimary)
+                    .primaryButtonLabel()
                     .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.borderedProminent)
@@ -52,7 +52,7 @@ struct SessionBar: View {
                 Button(action: onFinish) {
                     Text(LogCopy.finish)
                         .bedrockType(.title3)
-                        .foregroundStyle(Colors.onPrimary)
+                        .primaryButtonLabel()
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
                 .buttonStyle(.borderedProminent)
@@ -201,6 +201,7 @@ struct TimedSet: View {
                 } icon: {
                     Image(systemName: "timer")
                 }
+                .foregroundStyle(Colors.primaryText)
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.bordered)
