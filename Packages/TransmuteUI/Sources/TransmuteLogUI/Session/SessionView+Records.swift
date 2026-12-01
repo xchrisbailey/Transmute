@@ -56,7 +56,7 @@ extension SessionView {
     @ViewBuilder var goldToast: some View {
         if let gold {
             GoldToast(gold.mark, exercise: gold.exercise, units: units, trigger: gold.id)
-                .padding(.top, 8)
+                .padding(.top, Space.s2)
                 .motionTransition(.move(edge: .top).combined(with: .opacity))
                 .task(id: gold.id) {
                     try? await Task.sleep(for: .seconds(4))
