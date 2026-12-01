@@ -94,7 +94,7 @@ struct WatchTodayView: View {
                 .bedrockType(.callout)
                 .foregroundStyle(Colors.text)
             Text(verbatim: WatchTargets.summary(of: planned.orderedSets, units: units))
-                .bedrockType(.caption.numeric)
+                .bedrockType(.code)
                 .foregroundStyle(Colors.textMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

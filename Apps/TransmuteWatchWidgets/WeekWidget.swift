@@ -69,7 +69,7 @@ struct RectangularWeek: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             Text(GlanceCopy.thisWeek)
-                .bedrockType(.title3)
+                .bedrockType(.body)
                 .foregroundStyle(Colors.primaryText)
                 .widgetAccentable()
             if glance.week.planned > 0 {

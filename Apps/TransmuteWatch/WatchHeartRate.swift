@@ -12,7 +12,7 @@ struct WatchHeartRate: View {
                     .imageScale(.small)
                     .foregroundStyle(Palette.rose500)
                 Text(verbatim: "\(Int(bpm.rounded()))")
-                    .bedrockType(.caption.numeric)
+                    .bedrockType(.code)
                     .foregroundStyle(Colors.text)
             }
             .accessibilityElement(children: .ignore)

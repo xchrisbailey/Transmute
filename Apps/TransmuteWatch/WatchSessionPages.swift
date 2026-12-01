@@ -43,6 +43,7 @@ struct WatchControlsView: View {
                     confirmsDiscard = true
                 } label: {
                     label(WatchCopy.discard, "trash")
+                        .foregroundStyle(Colors.dangerText)
                 }
             }
             .padding(.horizontal, Space.s1)

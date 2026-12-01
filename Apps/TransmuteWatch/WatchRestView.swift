@@ -25,7 +25,8 @@ struct WatchRestView: View {
                             .bedrockType(.hero.numeric)
                             .foregroundStyle(Colors.accentText)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.5)
+                            // A rest of ten minutes or more has to fit inside a 40mm ring.
+                            .minimumScaleFactor(0.4)
                             .motionContentTransition(.numericText(countsDown: true))
                         Text(WatchCopy.rest)
                             .bedrockType(.caption)
@@ -46,7 +47,7 @@ struct WatchRestView: View {
                     session.perform(.adjustRest(by: 15, at: .now))
                 } label: {
                     Text(verbatim: "+15")
-                        .bedrockType(.caption.numeric)
+                        .bedrockType(.code)
                 }
                 Group {
                     if let next {

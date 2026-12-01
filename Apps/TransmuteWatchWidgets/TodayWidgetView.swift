@@ -81,7 +81,7 @@ struct RectangularGlance: View {
                     .imageScale(.small)
             }
         }
-        .bedrockType(.title3)
+        .bedrockType(.body)
         .foregroundStyle(Colors.primaryText)
         .widgetAccentable()
     }

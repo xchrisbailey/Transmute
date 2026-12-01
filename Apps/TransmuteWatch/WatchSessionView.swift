@@ -131,7 +131,7 @@ struct WatchRecordToast: View {
                 Text(WatchCopy.newRecord)
                     .bedrockType(.callout)
                 Text(verbatim: "\(String(localized: RecordFormat.label(mark, units: units))) · \(value)")
-                    .bedrockType(.caption.numeric)
+                    .bedrockType(.code)
             }
         }
         .foregroundStyle(Colors.onReward)
