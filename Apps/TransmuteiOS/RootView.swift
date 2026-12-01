@@ -74,7 +74,6 @@ struct RootView: View {
                     }
                 }
             }
-            .tint(Color.brand(\.magic))
             .workoutPreferences(of: profile)
             .onOpenURL { url in
                 if let link = DeepLink(url: url) { follow(link) }

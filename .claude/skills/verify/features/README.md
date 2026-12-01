@@ -13,7 +13,7 @@ This directory is the maintained source for verifying what a person sees in Tran
 
 - There are no taps. Choose the screen with `-openLink <transmute://...>` or `-rootTab <today|log|progress|plan>`, wait for the settle delay, take a screenshot, read it.
 - Start each recipe from the state in its Preconditions. The store persists between launches on one simulator, so a session you started stays running: use `ios-sim.sh stop` and `start` for a clean store.
-- Pass `-appearance mocha` (dark) or `-appearance latte` (light) to check both themes.
+- Pass `-appearance light` or `-appearance dark` to check both appearances, and confirm a dark screenshot is actually dark before reporting it.
 - Do not edit the app to add harness code. The one permanent debug hook is `-openLink`.
 
 ## Proof and skip reporting

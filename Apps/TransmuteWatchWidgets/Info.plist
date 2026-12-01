@@ -27,7 +27,11 @@
 	</dict>
 	<key>UIAppFonts</key>
 	<array>
+		<string>GeistMono-Regular.otf</string>
+		<string>GeistMono-Medium.otf</string>
 		<string>GeistMono-SemiBold.otf</string>
+		<string>GeistMono-Bold.otf</string>
+		<string>GeistMono-ExtraBold.otf</string>
 	</array>
 </dict>
 </plist>

@@ -37,6 +37,7 @@ struct TransmuteApp: App {
         WindowGroup {
             RootView()
                 .appearance(appearance)
+                .bedrockRoot()
                 .reloadsWidgetsOnLeavingForeground()
                 .task { await link.run() }
                 .onChange(of: link.remoteHeartRate) { _, bpm in

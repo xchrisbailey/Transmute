@@ -5,6 +5,9 @@ import WidgetKit
 
 struct SessionLiveActivity: Widget {
     var body: some WidgetConfiguration {
+        // swiftlint:disable:next todo
+        // TODO(#137): bedrockRoot() on the Lock Screen view and each Dynamic Island region, which
+        // forces the dark colour scheme.
         ActivityConfiguration(for: SessionActivityAttributes.self) { context in
             LockScreenView(state: context.state)
                 .padding()

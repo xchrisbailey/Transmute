@@ -52,6 +52,8 @@ struct TodaySnippet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
+        // Drawn outside the app's scenes, so it needs its own root.
+        .bedrockRoot()
     }
 }
 

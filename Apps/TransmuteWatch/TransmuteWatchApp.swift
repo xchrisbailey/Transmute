@@ -31,6 +31,7 @@ struct TransmuteWatchApp: App {
     var body: some Scene {
         WindowGroup {
             WatchRootView()
+                .bedrockRoot()
                 .reloadsWidgetsOnLeavingForeground()
         }
         .modelContainer(container)

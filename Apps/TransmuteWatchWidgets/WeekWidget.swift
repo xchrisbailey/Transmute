@@ -6,6 +6,8 @@ import WidgetKit
 /// Its own widget, because the Today one already fills its three lines.
 struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
+        // swiftlint:disable:next todo
+        // TODO(#136): bedrockRoot() on the widget's view.
         StaticConfiguration(kind: TodayGlance.watchWeekWidgetKind, provider: TodayProvider()) { entry in
             WeekWidgetView(glance: entry.glance)
         }
