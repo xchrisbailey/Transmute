@@ -3,7 +3,8 @@
 // and the product page's social card and icons in site/assets.
 //
 // The app icon is Apps/Shared/AppIcon.icon, an Icon Composer document; its master is
-// Brand/icon/crucible.png. The page's icons are scaled from Brand/icon/preview-light.png.
+// the two SVG layers in Brand/icon. This script renders the icon's previews from them, and the
+// page's icons and social card from the light preview.
 // Usage: swift scripts/render-brand.swift   (from the repo root)
 
 import AppKit
@@ -142,7 +143,31 @@ for theme in [mocha, latte, bedrockLight, bedrockDark] {
     try! svg.write(to: brand.appending(path: "wordmark-\(theme.name).svg"), atomically: true, encoding: .utf8)
 }
 
-// The social card: 1200×630, the light Bedrock look, headline left and the Crucible art right.
+// The icon's previews: its layers on the bundle's default and dark fills, square and unmasked,
+// before Icon Composer adds Liquid Glass and the platform's mask.
+func renderIconPreview(fill: NSColor, to name: String) {
+    let side = 1024
+    let canvas = CGRect(x: 0, y: 0, width: side, height: side)
+    let context = CGContext(
+        data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    context.setFillColor(fill.cgColor)
+    context.fill(canvas)
+    context.interpolationQuality = .high
+    // Back to front, as the bundle's groups stack: the bell, then the pour over it.
+    for layer in ["bell", "pour"] {
+        let svg = NSImage(contentsOf: brand.appending(path: "icon/\(layer).svg"))!
+        var rect = canvas
+        context.draw(svg.cgImage(forProposedRect: &rect, context: nil, hints: nil)!, in: canvas)
+    }
+    let png = NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
+    try! png.write(to: brand.appending(path: "icon/\(name)"))
+}
+// The same fills as Apps/Shared/AppIcon.icon/icon.json.
+renderIconPreview(fill: bedrock("indigo-600"), to: "preview-light.png")
+renderIconPreview(fill: bedrock("indigo-800"), to: "preview-dark.png")
+
+// The social card: 1200×630, the light Bedrock look, headline left and the app icon right.
 func renderSocialCard() {
     let size = CGSize(width: 1200, height: 630)
     let context = CGContext(
@@ -192,11 +217,17 @@ func renderSocialCard() {
     draw("Native workout planner and logger.", font: "Geist-Regular", size: 30, tracking: 0, color: bedrock("slate-700"), baseline: 470)
     draw("iPhone, Apple Watch and Mac.", font: "Geist-Regular", size: 30, tracking: 0, color: bedrock("slate-700"), baseline: 512)
 
-    let art = NSImage(contentsOf: brand.appending(path: "icon/crucible.png"))!
-    var artRect = CGRect(x: 0, y: 0, width: 1024, height: 1024)
-    let artImage = art.cgImage(forProposedRect: &artRect, context: nil, hints: nil)!
+    // The icon as it sits on a Home Screen: the light preview in a rounded square.
+    let icon = NSImage(contentsOf: brand.appending(path: "icon/preview-light.png"))!
+    var iconRect = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    let iconImage = icon.cgImage(forProposedRect: &iconRect, context: nil, hints: nil)!
+    let frame = CGRect(x: 744, y: (size.height - 380) / 2, width: 380, height: 380)
+    context.saveGState()
+    context.addPath(CGPath(roundedRect: frame, cornerWidth: 86, cornerHeight: 86, transform: nil))
+    context.clip()
     context.interpolationQuality = .high
-    context.draw(artImage, in: CGRect(x: 690, y: (size.height - 480) / 2, width: 480, height: 480))
+    context.draw(iconImage, in: frame)
+    context.restoreGState()
 
     let png = NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
     try! png.write(to: root.appending(path: "site/assets/social.png"))
@@ -220,4 +251,4 @@ func renderSiteIcon(_ side: Int, to name: String) {
 renderSiteIcon(64, to: "icon-64.png")
 renderSiteIcon(180, to: "apple-touch-icon.png")
 
-print("Rendered wordmarks, the social card and the page's icons.")
+print("Rendered wordmarks, the icon previews, the social card and the page's icons.")
