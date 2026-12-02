@@ -1,40 +1,21 @@
 {
-  "fill-specializations": [
+  "fill-specializations" : [
+    { "value" : { "solid" : "srgb:0.23137,0.30980,0.82353,1.00000" } },
+    { "appearance" : "dark", "value" : { "solid" : "srgb:0.12549,0.18431,0.51765,1.00000" } }
+  ],
+  "groups" : [
     {
-      "value": {
-        "solid": "srgb:0.94902,0.94510,0.92549,1.00000"
-      }
+      "name" : "Pour",
+      "layers" : [ { "image-name" : "pour.svg", "name" : "pour", "glass" : true } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.3 }
     },
     {
-      "appearance": "dark",
-      "value": {
-        "solid": "srgb:0.12157,0.11765,0.10980,1.00000"
-      }
+      "name" : "Bell",
+      "layers" : [ { "image-name" : "bell.svg", "name" : "bell", "glass" : true } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
     }
   ],
-  "groups": [
-    {
-      "layers": [
-        {
-          "image-name": "crucible.png",
-          "name": "Cast iron and copper"
-        }
-      ],
-      "name": "Crucible",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.35
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
-    }
-  ],
-  "supported-platforms": {
-    "circles": [
-      "watchOS"
-    ],
-    "squares": "shared"
-  }
+  "supported-platforms" : { "circles" : [ "watchOS" ], "squares" : "shared" }
 }

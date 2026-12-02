@@ -19,7 +19,7 @@ By srcery.
 | `Apps/IntentsShared` | App Intents and App Shortcuts for Siri, Shortcuts and Spotlight, shared by the apps; the iPhone widget extension compiles the one its Control Center button runs. |
 | `Apps/Shared` | Asset catalog and the `Localizable.xcstrings` String Catalog used by all three apps. |
 | `Config` | Shared build settings and local signing overrides. |
-| `Brand` | The Crucible app icon art, the mark, and the wordmarks (Catppuccin and Bedrock). See `Brand/README.md`. |
+| `Brand` | The Bell app icon's layers and previews, the mark, and the wordmarks (Catppuccin and Bedrock). See `Brand/README.md`. |
 | `Resources/Fonts` | Geist and Geist Mono (SIL OFL), bundled by every app. |
 
 Requires Xcode 27 and the iOS 27, watchOS 27 and macOS 27 SDKs.
