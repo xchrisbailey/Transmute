@@ -58,24 +58,24 @@ git config core.hooksPath scripts/hooks
 
 ## Product page
 
-The dependency-free public site lives in `site/`; it has no build step or external assets. It uses Bedrock: `site/assets/bedrock/design.css` is Bedrock's `dist/web/design.css`, copied unedited from the commit TransmuteUI pins, and `site.css` takes its colours, type styles, spacing and radii from its `--bedrock-*` variables; only the marketing headline sizes are its own. When the pin moves, copy that commit's `dist/web/design.css` over it and rerun the checks below. Light and dark follow the OS.
+The public site in `site/` is built with [Marrow](https://github.com/xchrisbailey/marrow). It uses Bedrock: `site/assets/bedrock/design.css` is Bedrock's `dist/web/design.css`, copied unedited from the commit TransmuteUI pins, and `site.css` takes its colours, type styles, spacing and radii from its `--bedrock-*` variables; only the marketing headline sizes are its own. When the pin moves, copy that commit's `dist/web/design.css` over it and rebuild. Light and dark follow the OS.
 
 ```bash
-python3 -m http.server 8080 --directory site
-python3 scripts/test-site.py
+marrow dev -r site --open
+# or build for production:
+marrow build -r site --clean --minify --strict
 ```
 
-Open `http://localhost:8080`. The integration check validates local assets, anchors,
-project-relative URLs, metadata, essential semantics and that `site.css` has no colour literals. In a browser, also check the
+In a browser, also check the
 example set logger with the keyboard, reset/completion states, JavaScript disabled,
 reduced motion and layouts at 1440, 768 and 390px. UI fragments are illustrative,
 not app screenshots; the workout values are examples, not training advice.
 
-`.github/workflows/pages.yml` publishes **only `site/`** on pushes to `main` that
+`.github/workflows/pages.yml` builds and publishes `site/public` with Marrow on pushes to `main` that
 change the site or workflow, or a manual run. A repository administrator must select
 GitHub Actions as the Pages source in repository settings; the workflow uses the
-`github-pages` environment. No native build runs there. The intended address is
-`https://xchrisbailey.github.io/Transmute/`.
+`github-pages` environment. No native build runs there. The site is served at
+`https://transmute.srcery.computer/`.
 
 The “Follow development” links intentionally point to the repository while the app
 is in early development. When a real public release exists, replace those links and
