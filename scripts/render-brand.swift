@@ -230,7 +230,7 @@ func renderSocialCard() {
     context.restoreGState()
 
     let png = NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
-    try! png.write(to: root.appending(path: "site/assets/social.png"))
+    try! png.write(to: root.appending(path: "site/static/assets/social.png"))
 }
 renderSocialCard()
 

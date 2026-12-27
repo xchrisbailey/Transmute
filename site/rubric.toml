@@ -1,0 +1,21 @@
+[site]
+title = "Transmute"
+url = "https://transmute.srcery.computer/"
+lang = "en"
+description = "Make strength a practice. Transmute is a native workout planner and logger for iPhone, Apple Watch and Mac, in early development."
+repo = "https://github.com/xchrisbailey/Transmute"
+
+[build]
+out_dir = "public"
+minify = false
+drafts = false
+
+[sitemap]
+enabled = true
+path = "/sitemap.xml"
+
+[robots]
+enabled = true
+sitemap = true
+allow = ["/"]
+disallow = []
