@@ -58,12 +58,12 @@ git config core.hooksPath scripts/hooks
 
 ## Product page
 
-The public site in `site/` is built with [Marrow](https://github.com/xchrisbailey/marrow). It uses Bedrock: `site/assets/bedrock/design.css` is Bedrock's `dist/web/design.css`, copied unedited from the commit TransmuteUI pins, and `site.css` takes its colours, type styles, spacing and radii from its `--bedrock-*` variables; only the marketing headline sizes are its own. When the pin moves, copy that commit's `dist/web/design.css` over it and rebuild. Light and dark follow the OS.
+The public site in `site/` is built with [Rubric](https://github.com/xchrisbailey/rubric). It uses Bedrock: `site/assets/bedrock/design.css` is Bedrock's `dist/web/design.css`, copied unedited from the commit TransmuteUI pins, and `site.css` takes its colours, type styles, spacing and radii from its `--bedrock-*` variables; only the marketing headline sizes are its own. When the pin moves, copy that commit's `dist/web/design.css` over it and rebuild. Light and dark follow the OS.
 
 ```bash
-marrow dev -r site --open
+rubric dev -r site --open
 # or build for production:
-marrow build -r site --clean --minify --strict
+rubric build -r site --clean --minify --strict
 ```
 
 In a browser, also check the
@@ -71,7 +71,7 @@ example set logger with the keyboard, reset/completion states, JavaScript disabl
 reduced motion and layouts at 1440, 768 and 390px. UI fragments are illustrative,
 not app screenshots; the workout values are examples, not training advice.
 
-`.github/workflows/pages.yml` builds and publishes `site/public` with Marrow on pushes to `main` that
+`.github/workflows/pages.yml` builds and publishes `site/public` with Rubric on pushes to `main` that
 change the site or workflow, or a manual run. A repository administrator must select
 GitHub Actions as the Pages source in repository settings; the workflow uses the
 `github-pages` environment. No native build runs there. The site is served at
